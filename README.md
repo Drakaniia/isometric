@@ -6,7 +6,7 @@ A portable `/isometric` Agent Skill and a real Next.js showcase. Ask for an isom
 
 Stroke, Two-tone, Duotone, Fill, Anatomy and Yours. Every model can face left/right, stand/lie down, and use 0.5/1/1.5 px rounded ink lines. Two-tone is the default; the project's brand colour becomes the accent. Anatomy adds a sage plinth, ruler ticks and a label plate. Yours exposes Ink, Faces, Plinth and Accent.
 
-The renderer is flat line art, not the old gradient-shaded material engine. Thirty drawings ship as editable models, including login, kanban, devices, settings, server rack, printer, map pin, rocket, house badges and six rebuilt worked examples.
+The renderer draws flat line art from editable models. The library contains 488 drawings in 22 categories, from Shapes through Health. The 435-entry collection includes 169 icons and 266 scenes, alongside 53 more drawings from the original library. Anatomy variants have separate searchable tiles and links. Named arrows keep their direction when facing or pose changes.
 
 ## Install the skill
 
@@ -67,11 +67,11 @@ const componentSource = toTsx(model, options);
 
 Custom models are plain `Drawing` objects. Helpers include `box`, `cbox`, `cyl`, `cone`, `ball`, `prism`, `grid`, `textLines`, `slots`, `tickRing` and `gearProfile`. Each part has a role: body, face, detail, ink, accent, plinth, ruler or glass. The style maps roles and face orientations to colours. Read `references/styles.md` and the closest library source before authoring.
 
-Copied React components depend only on React, use inline SVG, and accept tokens, size, weight, animate and title. The selected style/facing/pose is baked at export time; retain the model to regenerate other variants. Motion uses sampled complete depth-sorted frames. The future npm component library is not published or required.
+Gallery SVG, PNG and React exports are static. The copied component depends only on React and accepts tokens, size, weight and title. Hover or focus a tile to preview motion. The kit's `toTsx` keeps the `animate` prop by default. Pass `{ staticOnly: true }` for the gallery version. Keep the model to regenerate other styles, facings and poses.
 
 ## Verification and limitations
 
-The new renderer has been exercised over 4,320 style/facing/pose/motion combinations, with valid SVG and zero depth cycles. All 30 copied TSX components compile against React types. These results do not imply the remaining browser acceptance checks are complete; the implementation goal remains active until those checks and publication finish.
+The renderer tests check every drawing in six styles, two facings, three poses and four motion phases. They validate SVG and check for depth cycles. The catalog tests check coverage, distinct drawings, preview motion, direction and static React exports. The Shapes tests also check stable framing.
 
 The camera is orthographic only. Curved/organic geometry is approximated by solids. Models are illustrative, not physical simulations. A first generated drawing should be visually reviewed. PNG exports are transparent outside the drawing; Stroke faces retain the selected background colour to hide hidden edges. Complex animation exports can be large because complete frames preserve occlusion.
 

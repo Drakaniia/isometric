@@ -32,7 +32,7 @@ export default function Header({ search }: { search?: React.ReactNode }) {
           <button
             type="button"
             className="icon-btn"
-            onClick={() => set({ theme: dark ? 'light' : 'dark' })}
+            onClick={() => set({ theme: dark ? 'light' : 'dark', systemTheme: false })}
             aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
             title={dark ? 'Light theme' : 'Dark theme'}
           >

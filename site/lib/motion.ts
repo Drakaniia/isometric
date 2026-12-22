@@ -16,7 +16,8 @@ export function framesFor(d: Drawing, opts: RenderOptions, id: string): string[]
   if (hit) return hit;
   const n = Math.min(96, Math.max(16, Math.round(d.motion.duration * FPS)));
   const frames = Array.from({ length: n }, (_, i) => render(d, { ...opts, id, phase: i / n }).svg);
-  if (cache.size > 400) cache.clear();
+  // Keep roughly one gallery page of frames as visitors browse the catalog.
+  if (cache.size >= 24) cache.delete(cache.keys().next().value!);
   cache.set(key, frames);
   return frames;
 }

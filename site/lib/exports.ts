@@ -10,7 +10,7 @@ export function svgText(d: Drawing, opts: RenderOptions, size: number): string {
 }
 
 export function tsxText(d: Drawing, opts: RenderOptions): string {
-  return toTsx(d, opts);
+  return toTsx(d, { ...opts, staticOnly: true });
 }
 
 export async function copy(text: string): Promise<boolean> {

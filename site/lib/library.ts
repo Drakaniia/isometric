@@ -14,11 +14,12 @@ export interface CategoryCount {
 }
 
 /** Only categories that have drawings appear. */
-export function categoryCounts(): CategoryCount[] {
-  const out: CategoryCount[] = [{ id: 'all', label: 'All', count: library.length }];
+export function categoryCounts(q: string, kind: Filters['kind']): CategoryCount[] {
+  const items = filterDrawings(q, kind);
+  const out: CategoryCount[] = [{ id: 'all', label: 'All', count: items.length }];
   for (const c of CATEGORIES) {
-    const n = library.filter((d) => d.category === c.id).length;
-    if (n) out.push({ id: c.id, label: c.label, count: n });
+    if (!library.some((d) => d.category === c.id)) continue;
+    out.push({ ...c, count: items.filter((d) => d.category === c.id).length });
   }
   return out;
 }
@@ -30,8 +31,12 @@ export function matches(d: Drawing, q: string): boolean {
   return words.every((w) => hay.includes(w));
 }
 
+function filterDrawings(q: string, kind: Filters['kind']) {
+  return library.filter((d) => (kind === 'all' || d.kind === kind) && matches(d, q));
+}
+
 export function query(f: Filters): { items: Drawing[]; total: number; pages: number; page: number } {
-  let items = library.filter((d) => (f.cat === 'all' || d.category === f.cat) && (f.kind === 'all' || d.kind === f.kind) && matches(d, f.q));
+  let items = filterDrawings(f.q, f.kind).filter((d) => f.cat === 'all' || d.category === f.cat);
   items = [...items].sort((a, b) =>
     f.sort === 'name' ? a.name.localeCompare(b.name) : b.createdAt.localeCompare(a.createdAt) || a.name.localeCompare(b.name),
   );
@@ -41,4 +46,7 @@ export function query(f: Filters): { items: Drawing[]; total: number; pages: num
   return { items: items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total, pages, page };
 }
 
-export const caption = (d: Drawing, s: Settings): string => (d.kind === 'scene' ? `${d.name}, ${STYLES[s.style].label}` : d.name);
+export const caption = (d: Drawing, s: Settings): string =>
+  d.kind === 'scene' && d.category !== 'shapes' && !d.name.endsWith(', Anatomy')
+    ? `${d.id === 'blade-server-rack' ? 'Modular server rack' : d.name}, ${STYLES[s.style].label}`
+    : d.name;

@@ -6,26 +6,28 @@ import type { Settings } from '@/lib/settings';
 import { renderOpts } from '@/lib/settings';
 import { caption } from '@/lib/library';
 import DrawingView from '../DrawingView';
+import { Expand } from '../icons';
 
 interface Props {
   items: Drawing[];
   settings: Settings;
   openId: string | null;
   onOpen: (id: string) => void;
+  onEnlarge: (drawing: Drawing) => void;
 }
 
-export default function Grid({ items, settings, openId, onOpen }: Props) {
+export default function Grid({ items, settings, openId, onOpen, onEnlarge }: Props) {
   const opts = useMemo(() => renderOpts(settings), [settings]);
   return (
     <ul className="grid" style={{ '--cols': settings.columns } as React.CSSProperties}>
       {items.map((d) => (
-        <Tile key={d.id} d={d} opts={opts} settings={settings} open={openId === d.id} onOpen={onOpen} />
+        <Tile key={d.id} d={d} opts={opts} settings={settings} open={openId === d.id} onOpen={onOpen} onEnlarge={onEnlarge} />
       ))}
     </ul>
   );
 }
 
-const Tile = memo(function Tile({ d, opts, settings, open, onOpen }: { d: Drawing; opts: ReturnType<typeof renderOpts>; settings: Settings; open: boolean; onOpen: (id: string) => void }) {
+const Tile = memo(function Tile({ d, opts, settings, open, onOpen, onEnlarge }: Pick<Props, 'settings' | 'onOpen' | 'onEnlarge'> & { d: Drawing; opts: ReturnType<typeof renderOpts>; open: boolean }) {
   const [hover, setHover] = useState(false);
   const [visible, setVisible] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
@@ -64,6 +66,9 @@ const Tile = memo(function Tile({ d, opts, settings, open, onOpen }: { d: Drawin
           style={{ maxWidth: maxW }}
         />
         {settings.names && <span className="tile-name">{label}</span>}
+      </button>
+      <button type="button" className="icon-btn expand-tile" aria-label={`Enlarge ${d.name}`} onClick={() => onEnlarge(d)}>
+        <Expand />
       </button>
     </li>
   );

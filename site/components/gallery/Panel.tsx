@@ -8,18 +8,19 @@ import { DEFAULTS, renderOpts, shownSwatches, SIZE_MIN, SIZE_MAX, SIZE_STEP, COL
 import { copy, downloadSvg, downloadPng, svgText, tsxText } from '@/lib/exports';
 import { house, tablet } from '@/lib/minis';
 import DrawingView from '../DrawingView';
-import { Reset, Close, Copy, Download, Code, Quote, Pointer, Sun, Moon } from '../icons';
+import { Reset, Close, Copy, Download, Code, Quote, Pointer, Sun, Moon, Expand } from '../icons';
 
 interface Props {
   drawing: Drawing | null;
   settings: Settings;
   set: (p: Partial<Settings>) => void;
   onClose: () => void;
+  onEnlarge: (drawing: Drawing) => void;
 }
 
 const SWATCH_LABEL: Record<Swatch, string> = { ink: 'Ink', face: 'Faces', plinth: 'Plinth', accent: 'Accent' };
 
-export default function Panel({ drawing, settings, set, onClose }: Props) {
+export default function Panel({ drawing, settings, set, onClose, onEnlarge }: Props) {
   const opts = useMemo(() => renderOpts(settings), [settings]);
   const [toast, setToast] = useState('');
   const [hover, setHover] = useState(false);
@@ -42,7 +43,7 @@ export default function Panel({ drawing, settings, set, onClose }: Props) {
     set({ custom: { ink: p.ink, face: p.face, plinth: p.plinth, accent: p.accent } });
   };
   const resetAppearance = () =>
-    set({ style: DEFAULTS.style, size: DEFAULTS.size, weight: DEFAULTS.weight, facing: DEFAULTS.facing, pose: DEFAULTS.pose, custom: DEFAULTS.custom });
+    set({ style: DEFAULTS.style, size: DEFAULTS.size, weight: DEFAULTS.weight, facing: DEFAULTS.facing, pose: DEFAULTS.pose, custom: DEFAULTS.custom, base: DEFAULTS.base });
 
   return (
     <section className="panel" aria-label="Drawing and appearance">
@@ -58,8 +59,12 @@ export default function Panel({ drawing, settings, set, onClose }: Props) {
                 <Close />
               </button>
             </div>
-            <DrawingView drawing={drawing} opts={opts} uid={`p-${drawing.id}`} playing={hover || settings.autoplay} className="preview-art" />
-            {drawing.motion?.label && <p className="hint">Point at it: {drawing.motion.label}.</p>}
+            <button type="button" className="expand-preview" aria-label={`Enlarge ${drawing.name}`} onClick={() => onEnlarge(drawing)}
+              onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
+              <DrawingView drawing={drawing} opts={opts} uid={`p-${drawing.id}`} playing={hover || settings.autoplay} className="preview-art" />
+              <Expand />
+            </button>
+            {drawing.motion?.label && !reduced && <p className="hint">Preview motion · {drawing.motion.label}</p>}
           </>
         ) : (
           <div className="preview-empty">
@@ -127,11 +132,15 @@ export default function Panel({ drawing, settings, set, onClose }: Props) {
 
         <Row label="Theme">
           <Seg
-            value={settings.theme}
-            options={[['light', <><Sun /> Light</>], ['dark', <><Moon /> Dark</>]]}
-            onChange={(theme) => set({ theme })}
+            value={settings.systemTheme ? 'system' : settings.theme}
+            options={[['light', <><Sun /> Light</>], ['dark', <><Moon /> Dark</>], ['system', 'System']]}
+            onChange={(theme) => set(theme === 'system' ? { systemTheme: true } : { theme, systemTheme: false })}
             name="Theme"
           />
+        </Row>
+        <Row label="Base">
+          <Seg value={settings.base} options={[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']]}
+            onChange={(base) => set({ base })} name="Base" />
         </Row>
         <Row label="Size">
           <div className="range">

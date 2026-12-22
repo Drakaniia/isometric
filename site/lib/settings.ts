@@ -12,6 +12,8 @@ export type Swatch = 'ink' | 'face' | 'plinth' | 'accent';
 export interface Settings {
   style: StyleId;
   theme: Theme;
+  systemTheme: boolean;
+  base: 'auto' | 'on' | 'off';
   /** The user's own colours (used by the Yours style). */
   custom: Record<Swatch, string>;
   size: number;
@@ -36,6 +38,8 @@ const yoursLight = STYLES.yours.presets.light;
 export const DEFAULTS: Settings = {
   style: 'two-tone',
   theme: 'light',
+  systemTheme: false,
+  base: 'auto',
   custom: { ink: yoursLight.ink, face: yoursLight.face, plinth: yoursLight.plinth, accent: yoursLight.accent },
   size: 96,
   weight: 1,
@@ -61,7 +65,8 @@ export function shownSwatches(s: Settings): Record<Swatch, string> {
 /** Render options for a drawing under these settings. */
 export function renderOpts(s: Settings): RenderOptions {
   const tokens: Partial<BaseTokens> = s.style === 'yours' ? { ...s.custom } : {};
-  return { style: s.style, theme: s.theme, tokens, facing: s.facing, pose: s.pose, weight: s.weight };
+  return { style: s.style, theme: s.theme, tokens, facing: s.facing, pose: s.pose, weight: s.weight,
+    plinth: s.base === 'auto' ? undefined : s.base === 'on' };
 }
 
 export function tokensFor(s: Settings): BaseTokens {
@@ -75,7 +80,12 @@ export function sanitize(input: Record<string, unknown>, base: Settings = DEFAUL
   const s: Settings = { ...base, custom: { ...base.custom } };
   const v = input;
   if (typeof v.style === 'string' && (STYLE_IDS as string[]).includes(v.style)) s.style = v.style as StyleId;
-  if (v.theme === 'light' || v.theme === 'dark') s.theme = v.theme;
+  if (v.theme === 'light' || v.theme === 'dark') {
+    s.theme = v.theme;
+    s.systemTheme = v.systemTheme === true;
+  }
+  if (v.theme === 'system') s.systemTheme = true;
+  if (v.base === 'on' || v.base === 'off' || v.base === 'auto') s.base = v.base;
   if (v.facing === 'left' || v.facing === 'right') s.facing = v.facing;
   if (v.pose === 'as-drawn' || v.pose === 'standing' || v.pose === 'lying') s.pose = v.pose;
   const size = Number(v.size);
@@ -100,7 +110,8 @@ export function sanitize(input: Record<string, unknown>, base: Settings = DEFAUL
 export function toQuery(s: Settings, f: Filters): string {
   const q = new URLSearchParams();
   q.set('style', s.style);
-  q.set('theme', s.theme);
+  q.set('theme', s.systemTheme ? 'system' : s.theme);
+  q.set('base', s.base);
   if (s.style === 'yours') for (const k of ['ink', 'face', 'plinth', 'accent'] as Swatch[]) q.set(k, s.custom[k].replace('#', ''));
   q.set('size', String(s.size));
   q.set('weight', String(s.weight));
@@ -133,7 +144,7 @@ export function filtersFrom(params: URLSearchParams): Filters {
 /** Which settings keys the URL actually set (so they win over storage). */
 export function settingsFromParams(params: URLSearchParams): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const k of ['style', 'theme', 'size', 'weight', 'facing', 'pose', 'cols', 'names', 'autoplay', 'ink', 'face', 'plinth', 'accent']) {
+  for (const k of ['style', 'theme', 'base', 'size', 'weight', 'facing', 'pose', 'cols', 'names', 'autoplay', 'ink', 'face', 'plinth', 'accent']) {
     const v = params.get(k);
     if (v !== null) out[k] = v;
   }
@@ -155,7 +166,7 @@ export function loadStored(): Record<string, unknown> {
 export function store(s: Settings): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-    localStorage.setItem(THEME_KEY, s.theme);
+    localStorage.setItem(THEME_KEY, s.systemTheme ? 'system' : s.theme);
   } catch {
     /* private mode */
   }

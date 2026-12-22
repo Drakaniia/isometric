@@ -16,6 +16,9 @@ export const Reset = () => (
 export const Close = () => (
   <svg {...P}><path d="m4 4 8 8M12 4l-8 8" /></svg>
 );
+export const Expand = () => (
+  <svg {...P}><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4" /></svg>
+);
 export const Copy = () => (
   <svg {...P}><rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.6" /><path d="M10.8 5.2V3.8a1.3 1.3 0 0 0-1.3-1.3H3.8a1.3 1.3 0 0 0-1.3 1.3v5.7a1.3 1.3 0 0 0 1.3 1.3h1.4" /></svg>
 );

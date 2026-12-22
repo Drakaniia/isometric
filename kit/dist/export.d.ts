@@ -11,6 +11,8 @@ export declare const componentName: (id: string) => string;
 /** SVG markup to JSX markup (the renderer only emits a small attribute set). */
 export declare function svgToJsx(markup: string): string;
 export interface TsxOptions extends RenderOptions {
+    /** Omit motion frames and controls from the generated component. */
+    staticOnly?: boolean;
     /** Frames sampled for the hover/loop motion (default 12). */
     frames?: number;
 }

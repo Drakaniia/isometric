@@ -44,8 +44,7 @@ export function toTsx(d, opts = {}) {
     const base = baseTokens(style, theme, opts.tokens);
     const rest = render(d, { ...opts, colors: 'vars', id: ID, phase: undefined });
     const exprs = { ...rest.exprs };
-    const moving = new Set((d.motion?.tracks || []).map((t) => t.group));
-    const N = d.motion ? Math.max(4, opts.frames || 12) : 0;
+    const N = d.motion && !opts.staticOnly ? Math.max(4, opts.frames || 12) : 0;
     let staticBody = '';
     let framesBody = '';
     if (N) {
@@ -93,9 +92,9 @@ export interface ${name}Props extends Omit<React.SVGProps<SVGSVGElement>, "ref">
   tokens?: Tokens;
   /** Line weight in px at the displayed size. */
   weight?: number;
-  /** Motion: play on hover, loop forever, or stay still. */
+  ${opts.staticOnly ? '' : `/** Motion: play on hover, loop forever, or stay still. */
   animate?: "hover" | "loop" | false;
-  /** Accessible name. */
+  `}/** Accessible name. */
   title?: string;
 }
 
@@ -106,7 +105,7 @@ const SLOTS: Record<string, string> = ${JSON.stringify(exprs, null, 2)};
 
 ${EVAL_SLOT_SOURCE}
 
-export default function ${name}({ size, tokens, weight = ${opts.weight ?? 1}, animate = ${d.motion ? '"hover"' : 'false'}, title = ${JSON.stringify(d.name)}, style, ...rest }: ${name}Props) {
+export default function ${name}({ size, tokens, weight = ${opts.weight ?? 1}, ${opts.staticOnly ? '' : `animate = ${d.motion ? '"hover"' : 'false'}, `}title = ${JSON.stringify(d.name)}, style, ...rest }: ${name}Props) {
   const id = "iso" + React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const base = { ...BASE, ...tokens } as Record<string, string>;
   const vars: Record<string, string> = {};
@@ -119,9 +118,9 @@ export default function ${name}({ size, tokens, weight = ${opts.weight ?? 1}, an
       id={id}
       role="img"
       aria-labelledby={\`\${id}-t \${id}-d\`}
-      data-animate={animate || undefined}
+      ${opts.staticOnly ? '' : `data-animate={animate || undefined}
       tabIndex={animate === "hover" ? 0 : undefined}
-      width={size ?? "100%"}
+      `}width={size ?? "100%"}
       style={{ height: "auto", ...(vars as React.CSSProperties), ...style }}
       {...rest}
     >

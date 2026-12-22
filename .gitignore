@@ -13,3 +13,4 @@ site/public/isometric.zip
 .env.*
 !.env.example
 .vercel
+.reanimate/

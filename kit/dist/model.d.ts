@@ -149,7 +149,7 @@ export interface Motion {
     /** A short description for the hover hint, e.g. "paper feeds out". */
     label?: string;
 }
-export type CategoryId = 'shapes' | 'data' | 'code' | 'ai' | 'files' | 'interface' | 'charts' | 'commerce' | 'logistics' | 'industry' | 'communication' | 'media' | 'time' | 'status' | 'arrows' | 'people' | 'health';
+export type CategoryId = 'shapes' | 'data' | 'code' | 'ai' | 'files' | 'interface' | 'charts' | 'commerce' | 'logistics' | 'industry' | 'construction' | 'maps' | 'farm' | 'military' | 'christmas' | 'communication' | 'media' | 'time' | 'status' | 'arrows' | 'people' | 'health';
 export interface Drawing {
     id: string;
     name: string;
@@ -169,6 +169,7 @@ export interface Drawing {
         margin?: number;
         w?: number;
         d?: number;
+        always?: boolean;
     };
     parts: Part[];
     motion?: Motion;

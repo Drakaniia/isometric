@@ -1,0 +1,535 @@
+import {
+  author,
+  anatomy,
+  block as box,
+  panel,
+  tray,
+  drum,
+  disc,
+  orb,
+  cut,
+  arc,
+  arch,
+  tilt,
+  moving,
+  repeat,
+  turn,
+  spin,
+  link,
+  dot,
+  rect,
+  line,
+  grid,
+  slots,
+  textLines,
+  tickRing,
+  gearProfile,
+} from './parts.js';
+import type { Vec3 } from './parts.js';
+import kanban from '../kanban.js';
+import settings from '../settings.js';
+import devices from '../devices.js';
+import { pieChart } from '../charts.js';
+import { cursor, lens } from './intelligence.js';
+import { monitor } from './office.js';
+const scene = author('interface'),
+  icon = author('interface', 'icon');
+const chart = author('charts'),
+  mark = author('charts', 'icon');
+const frame = [
+  tray(0, 0, 0, 4.8, 3.7),
+  tray(0, 0.68, 0, 3.91, 2.82, textLines(0.37, 0.6, 3, [1, 0.67, 0.85], 0.52, 0.14), 'accent'),
+];
+const windowPanel = scene('Panel', 'the upper panel separates', frame, [0, 0.7, 0], 'floating window');
+const layout = scene(
+  'Layout',
+  'the sidebar rises',
+  [
+    tray(0, 0, 0, 5.5, 3.96),
+    box(-1.98, 0.18, 0, 1, 0.54, 3.5, 'accent', 0.09),
+    ...repeat(3, (i) => box(0.52, 0.18, i * 1.19 - 1.19, 3.6, 0.23, 1, 'body', 0.09)),
+  ],
+  [0, 0.56, 0],
+  'dashboard'
+);
+const keybed = repeat(4, (j) =>
+  repeat(10, (i) =>
+    box((i - 4.5) * 0.48, 0.54, (j - 1.5) * 0.48, 0.41, 0.21, 0.41, i === 7 && j === 2 ? 'accent' : 'body', 0.05)
+  )
+);
+const phone = [
+  tray(0, 0, 0, 2.34, 4.3, [rect(0.15, 0.15, 2.04, 4, 'ink')]),
+  tray(0, 0.65, 0, 2.08, 3.98, grid(0.2, 0.2, 3, 5, 0.49, 0.6, 0.1), 'detail'),
+  tray(0, 1.37, 0, 2.34, 4.3, [rect(0.82, 0.23, 0.7, 0.14, 'ink')], 'accent'),
+];
+const house = [
+  panel(0, 0, 0, 2, 1.46, 1.8, [rect(0.69, 0.56, 0.62, 0.9)]),
+  cut(
+    0,
+    1.46,
+    -1,
+    [
+      [-1.17, 0],
+      [0, 1.04],
+      [1.17, 0],
+    ],
+    2,
+    'accent'
+  ),
+];
+const cog = [
+  cut(0, 0, 0, gearProfile(9, 1.55, 1.16), 0.46, 'accent', 'y'),
+  drum(0, 0.46, 0, 0.62, 0.23),
+  drum(0, 0.69, 0, 0.36, 0.06, 'ink'),
+];
+const vote = repeat(3, (i) => [
+  tray((i - 1) * 1.68, 0, 0, 1.51, 3.13, [...textLines(0.22, 1.65, 1, [1, 0.74, 0.83])]),
+  box((i - 1) * 1.68, 0.18, -0.69, 1, 1.86 - 0.62 * i, 1, i ? 'body' : 'accent', 0.07),
+]);
+const bars = repeat(4, (i) =>
+  box((i - 1.5) * 1.12, 0.18, 0, 0.89, 0.78 + i * 0.67, 0.93, i === 3 ? 'accent' : 'body', 0.06)
+);
+const growth = chart(
+  'Growth',
+  'the final column grows',
+  [tray(0, 0, 0, 5, 1.86), ...bars],
+  { s: { k: [1, 1.29, 1], pivot: [0, 0.18, 0] } },
+  'bars histogram'
+);
+const chartPie = repeat(3, (i) =>
+  cut(0, 0, 0, [[0, 0], ...arc(0, 0, 1.7, i * 120 + 2, i * 120 + 118)], 0.69, i ? 'body' : 'accent', 'y')
+);
+export const ui = [
+  layout,
+  windowPanel,
+  anatomy({ ...kanban, id: 'kanban' }, [
+    tray(0, 0, 1.37, 2.16, 1.28, [], 'accent'),
+    tray(0, 0.18, 1.37, 2.16, 1.28, textLines(0.21, 0.28, 1.74, [1, 0.68, 0.86])),
+  ]),
+  anatomy({ ...settings, id: 'settings' }, [
+    panel(3, 0.09, 4.09, 5.6, 0.44, 0.18, [slots(0.22, 0.08, 24, 0.22, 0.27, 'v', true)], 'detail'),
+  ]),
+  anatomy(devices, [disc(7.06, 0.12, 0.18, 0.12, 2.59), disc(7.06, 0.12, 2.77, 0.12, 0.39, 'accent')]),
+  anatomy(windowPanel, [drum(0, 0.18, 0, 1.29, 0.37, 'detail')]),
+  anatomy(layout, [...[-1.6, 1.6].map((z) => drum(2.52, 0.18, z, 0.08, 0.19, 'detail'))]),
+  scene(
+    'Smartwatch',
+    'the minute hand sweeps',
+    [
+      tray(0, 0, 0, 1.49, 6, [slots(0.74, 0.31, 4, 0.23, 0.08, 'h')], 'detail'),
+      tray(
+        0,
+        0.18,
+        0,
+        2.56,
+        2.7,
+        [dot(1.28, 1.35, 1.09, 'body'), tickRing(1.28, 1.35, 0.92, 12, 3)],
+        'face',
+        0.57
+      ),
+      box(0, 0.75, -0.38, 0.15, 0.09, 0.85, 'accent'),
+    ],
+    turn('y', 125, 0, 0.75, 0),
+    'wearable time'
+  ),
+  scene(
+    'Mechanical keyboard',
+    'the highlighted key presses down',
+    [tray(0, 0, 0, 5.17, 2.32, [], 'face', 0.4), ...keybed],
+    [0, -0.13, 0],
+    'typing'
+  ),
+  scene(
+    'Design layers',
+    'the controls lift off the wireframe',
+    [
+      ...frame.slice(0, 1),
+      tray(0, 0.59, 0, 4.8, 3.7, grid(0.31, 0.41, 3, 2, 1.23, 1.29, 0.21)),
+      tray(0, 1.33, 0, 4.8, 3.7, textLines(0.45, 0.65, 3, [0.5, 1, 0.84], 0.48), 'accent'),
+    ],
+    [0, 0.67, 0],
+    'ui design'
+  ),
+  scene('Exploded phone', 'the cover slides away', phone, [0, 0.8, -0.51], 'mobile smartphone'),
+  scene(
+    'Retro computer',
+    'the floppy slides out',
+    [
+      panel(0, 0, 0, 3.94, 1, 2.6, [rect(0.43, 0.31, 1.82, 0.26, 'ink'), slots(2.78, 0.32, 5, 0.16, 0.37)]),
+      panel(
+        0,
+        1,
+        0,
+        3.44,
+        2.67,
+        2.24,
+        [rect(0.25, 0.23, 2.94, 1.86, 'ink', 0.24), dot(2.88, 2.39, 0.09)],
+        'body',
+        0.28
+      ),
+      tray(0, 0, 2.76, 3.76, 1.5, grid(0.21, 0.16, 9, 3, 0.28, 0.31, 0.096)),
+      box(-0.66, 0.46, 1.51, 1.49, 0.14, 0.47, 'accent'),
+    ],
+    [0, 0, 0.93],
+    'desktop vintage'
+  ),
+  scene(
+    'Checkbox and radio',
+    'the check lifts',
+    [
+      tray(0, 0, 0, 4.3, 2.42, [
+        dot(1.13, 1.21, 0.77, 'body'),
+        dot(1.13, 1.21, 0.38, 'detail'),
+        rect(2.41, 0.5, 1.4, 1.4),
+      ]),
+      cut(
+        3.1 - 2.15,
+        0.18,
+        0,
+        [
+          [-0.55, 0],
+          [-0.37, -0.19],
+          [-0.11, 0.08],
+          [0.43, -0.48],
+          [0.6, -0.3],
+          [-0.12, 0.45],
+        ],
+        0.21,
+        'accent',
+        'y'
+      ),
+    ],
+    [0, 0.51, 0],
+    'form selection'
+  ),
+  scene(
+    'Onboarding',
+    'the door opens',
+    [
+      ...repeat(3, (i) => tray(0, i * 0.36, -0.35 * i, 4.47, 0.7 + 3.1 - i * 0.7, [], 'body', 0.36)),
+      ...[-0.94, 0.94].map((x) => box(x, 1.08, -1, 0.2, 2.8, 0.38)),
+      box(0, 3.88, -1, 2.08, 0.22, 0.38),
+      panel(0, 1.08, -1, 1.64, 2.76, 0.2, [dot(1.36, 1.38, 0.09)], 'accent'),
+    ],
+    turn('y', -67, -0.82, 1.08, -1),
+    'welcome steps'
+  ),
+  scene(
+    'Search results',
+    'the lens scans the results',
+    [
+      ...repeat(4, (i) => repeat(4, (j) => tray(i - 1.5, 0, j - 1.5, 0.91, 0.91))),
+      ...lens.map((p) => moving(tilt(p, 'x', 90, 0, 0.94, 0))),
+    ],
+    [0.72, 0, -0.78],
+    'find'
+  ),
+  scene(
+    'Command menu',
+    'the selection advances',
+    [
+      panel(0, 0.6, -0.9, 4, 2.62, 0.4, [...textLines(0.45, 0.34, 3, [0.73, 0.85, 1, 0.6], 0.55)]),
+      panel(0, 2.08, -0.62, 3.36, 0.45, 0.14, [], 'accent'),
+      ...[-0.81, 0.81].map((x) => tray(x, 0, 1, 1.35, 1.35, [rect(0.38, 0.39, 0.57, 0.57)], 'face', 0.56)),
+    ],
+    [0, -1.1, 0],
+    'shortcut keyboard'
+  ),
+  scene('Feature voting', 'the leading score rises', vote, [0, 0.7, 0], 'poll'),
+  icon(
+    'Panel',
+    'the title bar lifts',
+    [
+      tray(0, 0, 0, 4.2, 3.22, [
+        rect(0.23, 1.22, 1.12, 1.78),
+        ...textLines(1.61, 1.36, 2.33, [1, 0.71, 0.82], 0.51, 0.15, 'ink'),
+      ]),
+      tray(0, 0.18, -1.08, 4.2, 1, [dot(0.49, 0.5, 0.16), dot(1.01, 0.5, 0.16)], 'accent'),
+    ],
+    [0, 0.75, 0],
+    'window'
+  ),
+  icon('Cursor', 'the pointer clicks', [cursor], [0, -0.27, -0.19], 'mouse'),
+  icon(
+    'Toggle',
+    'the switch slides on',
+    [box(0, 0, 0, 3.8, 0.54, 1.94, 'face', 0.96), drum(-0.91, 0.54, 0, 0.75, 0.22, 'accent')],
+    [1.82, 0, 0],
+    'switch'
+  ),
+  icon('Home', 'the roof lifts', house, [0, 0.39, 0], 'house'),
+  icon(
+    'Home question',
+    'the question badge rises',
+    [
+      ...house,
+      moving(
+        disc(0, 3.28, 0, 0.72, 0.16, 'body', [
+          line(
+            [
+              [0.45, 0.53],
+              [0.58, 0.36],
+              [0.91, 0.36],
+              [1, 0.54],
+              [0.72, 0.83],
+            ],
+            1.7
+          ),
+          dot(0.72, 1.08, 0.07),
+        ])
+      ),
+    ],
+    [0, 0.38, 0],
+    'house help'
+  ),
+  icon(
+    'Home slash',
+    'the slash sweeps across the house',
+    [...house, moving(link(-1, 2.6, 1.16, 1, 0, 0.19, 'accent'))],
+    [0.22, 0, 0],
+    'house disabled'
+  ),
+  icon('Search', 'the magnifying glass tilts', lens.map(moving), turn('y', 29, 0, 1.6, 0), 'find'),
+  icon(
+    'Letter a',
+    'the letter tips forward',
+    [
+      arch(-0.3, 1, 0, 0.98, 0.45, 0.42, 'accent', 0, 359),
+      box(0.55, 0.14, 0.22, 0.45, 1.87, 0.44, 'accent'),
+      arch(-0.22, 1.92, 0, 1, 0.43, 0.42, 'accent', 0, 151),
+    ],
+    turn('x', -17, 0, 0, 0),
+    'type alphabet'
+  ),
+  icon('Gear', 'the teeth turn', cog, spin('y', 0, 0, 0), 'settings cog'),
+  icon(
+    'Desktop computer',
+    'the cursor travels across the display',
+    [
+      ...monitor,
+      panel(-0.82, 2, 0.26, 0.59, 0.31, 0.11, [], 'accent'),
+      tray(0, 0, 1.34, 2.79, 0.74, grid(0.13, 0.09, 8, 2, 0.25, 0.23, 0.07)),
+    ],
+    [1.48, 0.49, 0],
+    'monitor'
+  ),
+  icon(
+    'Tablet',
+    'the stylus glides across the tablet',
+    [
+      tray(0, 0, 0, 3.62, 2.8, [rect(0.22, 0.22, 3.18, 2.36)]),
+      tilt(box(0, 0.41, 0, 2.68, 0.17, 0.18, 'accent', 0.08), 'y', -34, 0, 0, 0),
+    ],
+    [0.54, 0, -0.35],
+    'ipad pen'
+  ),
+  icon(
+    'Palette',
+    'the brush sweeps over the paints',
+    [
+      {
+        ...drum(0, 0, 0, 1.83, 0.31),
+        decals: {
+          top: [
+            dot(0.94, 1.1, 0.38, 'detail'),
+            dot(2, 0.72, 0.37, 'ink'),
+            dot(2.97, 1.4, 0.38, 'face'),
+            dot(1.3, 2.8, 0.29, 'ink'),
+          ],
+        },
+      },
+      box(0, 0.39, 0.21, 3.22, 0.18, 0.2, 'accent', 0.1),
+    ],
+    turn('y', 38, 0, 0.39, 0.21),
+    'paint'
+  ),
+  icon(
+    'Swatch book',
+    'the colour fan opens',
+    repeat(4, (i) =>
+      tilt(
+        tray(
+          0,
+          i * 0.18,
+          0,
+          1.14,
+          3.7,
+          [dot(0.57, 3.19, 0.14), ...grid(0.17, 0.24, 1, 3, 0.8, 0.71, 0.13)],
+          i === 3 ? 'accent' : 'body'
+        ),
+        'y',
+        i * 17,
+        0,
+        0,
+        1.34
+      )
+    ),
+    turn('y', 27, 0, 0, 1.34),
+    'palette'
+  ),
+];
+export const charts = [
+  growth,
+  anatomy(growth, [box(-2.23, 0.18, 0, 0.09, 3.53, 0.09, 'ink')]),
+  anatomy({ ...pieChart, id: 'pie', name: 'Pie' }, [
+    tray(3, 0, 6.63, 5.8, 1.07, [dot(0.54, 0.53, 0.28, 'accent'), ...textLines(1.17, 0.3, 4.24, [1, 0.69], 0.32)]),
+  ]),
+  chart(
+    'Balance scale',
+    'the balance beam tilts',
+    [
+      drum(0, 0, 0, 0.86, 0.23),
+      drum(0, 0.23, 0, 0.14, 3),
+      moving(box(0, 3.24, 0, 5, 0.18, 0.25)),
+      ...[-2.14, 2.14].flatMap((x) => [
+        moving(drum(x, 1.41, 0, 0.91, 0.15, x < 0 ? 'body' : 'accent')),
+        ...[-0.61, 0.61].map((a) => moving(link(x + a, 1.56, 0, x, 3.24, 0.08))),
+      ]),
+    ],
+    turn('z', 14, 0, 3.24, 0),
+    'weight'
+  ),
+  chart(
+    'Seismograph',
+    'the needle traces a tremor',
+    [
+      tray(0, 0, 0, 4.78, 3.16),
+      tilt(drum(-1.7, 1, 0, 0.8, 3.29), 'z', -90, -1.7, 1, 0),
+      box(2, 0.18, 0, 0.18, 3.12, 0.2),
+      box(1.17, 3, 0, 1.5, 0.23, 0.22),
+      drum(0.53, 1.84, 0, 0.06, 1.16, 'accent', 0.25),
+    ],
+    turn('z', 15, 0.53, 3, 0),
+    'earthquake sensor'
+  ),
+  chart(
+    'Surface chart',
+    'a peak rises in the centre',
+    [
+      tray(0, 0, 0, 5, 5),
+      ...repeat(5, (i) =>
+        repeat(5, (j) =>
+          box(
+            (i - 2) * 0.91,
+            0.18,
+            (j - 2) * 0.91,
+            0.87,
+            0.25 + 2.51 / (1 + (i - 2) ** 2 + (j - 2) ** 2),
+            0.87,
+            i === 2 && j === 2 ? 'accent' : 'body'
+          )
+        )
+      ),
+    ],
+    { s: { pivot: [0, 0.18, 0], k: [1, 1.36, 1] } },
+    '3d graph'
+  ),
+  chart(
+    'Analytics stack',
+    'the chart lifts above its data',
+    [
+      ...repeat(3, (i) => tray(0, i * 0.64, 0, 5, 3, grid(0.29, 0.3, 5, 3, 0.77, 0.67, 0.11))),
+      ...bars.map((p) => moving({ ...p, shape: { ...p.shape, at: [p.shape.at[0], 1.46, 0] as Vec3 } })),
+    ],
+    [0, 0.54, 0],
+    'dashboard'
+  ),
+  chart(
+    'Performance',
+    'the arrow accelerates along the track',
+    [
+      tray(0, 0, 0, 6, 2, [slots(0.33, 1.41, 16, 0.34, 0.24)]),
+      cut(
+        -1,
+        0.18,
+        0,
+        [
+          [-1, -0.18],
+          [0.31, -0.18],
+          [0.31, -0.57],
+          [1, 0],
+          [0.31, 0.57],
+          [0.31, 0.18],
+          [-1, 0.18],
+        ],
+        0.27,
+        'accent',
+        'y'
+      ),
+    ],
+    [2.61, 0, 0],
+    'speed'
+  ),
+  chart(
+    'A/B test',
+    'the winning variant grows',
+    [-1.28, 1.28].flatMap((x) => [
+      tray(x, 0, 0, 2.1, 2.5, [rect(0.26, 1.78, 1.58, 0.45)]),
+      box(x, 0.18, -0.3, 0.89, x > 0 ? 2.21 : 1.32, 0.89, x > 0 ? 'accent' : 'body'),
+    ]),
+    { s: { k: [1, 1.39, 1], pivot: [0, 0.18, 0] } },
+    'experiment compare'
+  ),
+  mark('Pie', 'the slice separates', chartPie, [0.36, 0, 0.52], 'chart'),
+  mark(
+    'Funnel',
+    'the filtered drop falls',
+    [drum(0, 1, 0, 0.26, 1.33, 'body', 1.49), drum(0, 0.56, 0, 0.26, 0.44), orb(0, 0.24, 0, 0.18, 'accent')],
+    [0, -0.55, 0],
+    'filter'
+  ),
+  mark(
+    'Gauge',
+    'the needle sweeps',
+    [
+      disc(0, 1.6, 0, 1.59, 0.46, 'body', [tickRing(1.59, 1.59, 1.27, 24, 3, 0.24)]),
+      link(0, 1.6, 0.55, -0.83, 2.27, 0.18, 'accent'),
+      disc(0, 1.6, 0.64, 0.21, 0.16, 'ink'),
+    ],
+    turn('z', -111, 0, 1.6, 0.55),
+    'speed'
+  ),
+  mark(
+    'Magnet',
+    'the magnet tilts',
+    [
+      arch(0, 1.4, 0, 1.45, 0.64, 0.72),
+      ...[-1.13, 1.13].flatMap((x) => [
+        box(x, 0.38, 0.36, 0.64, 1.02, 0.72),
+        box(x, 0, 0.36, 0.64, 0.38, 0.72, 'accent'),
+      ]),
+    ].map(moving),
+    turn('z', -26, 0, 1.4, 0),
+    'horseshoe'
+  ),
+  mark(
+    'Knight',
+    'the chess piece pivots',
+    [
+      drum(0, 0, 0, 1, 0.3, 'detail'),
+      moving(
+        cut(
+          0,
+          0.3,
+          -0.36,
+          [
+            [-0.97, 0],
+            [-0.28, 1.1],
+            [-1.12, 1],
+            [-1.26, 1.48],
+            [-0.44, 2.26],
+            [-0.33, 2.83],
+            [0, 2.47],
+            [0.51, 2.39],
+            [1, 0],
+          ],
+          0.72,
+          'accent'
+        )
+      ),
+      moving(disc(-0.39, 2.14, 0.36, 0.08, 0.07, 'ink')),
+    ],
+    turn('y', 49, 0, 0, 0),
+    'chess horse'
+  ),
+];

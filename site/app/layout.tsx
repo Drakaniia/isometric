@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 };
 
 // Set the theme before first paint (URL wins over storage), so dark mode never flashes light.
-const themeBoot = `try{var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('isometric.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}`;
+const themeBoot = `try{var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('isometric.theme');if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -105,8 +105,8 @@ export default function Home() {
         <section className="sec" id="code">
           <header className="sec-head"><span className="sec-no">04</span><h2 className="serif">In your code</h2></header>
           <p className="prose">
-            Every drawing in the gallery copies out as a React component with no dependencies beyond React. Pass your colours as tokens and every
-            shade follows; set motion to play on hover, loop or stay still.
+            Copy any drawing as a static React component. Pass your colours as tokens and every shade follows.
+            Preview motion in the gallery or use the kit’s <code>toTsx</code> function to include animation.
           </p>
           <div className="code-grid">
             <pre className="code"><span className="c-file">app/login/page.tsx</span>{`import LoginPage from "@/components/illustrations/LoginPage";
@@ -117,7 +117,6 @@ export default function Login() {
       <LoginPage
         tokens={{ accent: "#ef6c4d", ink: "#1f1f22" }}
         weight={1}
-        animate="hover"
       />
     </aside>
   );

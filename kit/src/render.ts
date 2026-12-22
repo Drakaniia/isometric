@@ -91,6 +91,8 @@ export function modelSolids(d: Drawing): Solid[] {
 /* -------------------------------------------------------------- motion */
 
 export function ease(kind: Ease | undefined, k: number): number {
+  // Keep rest poses exact so floating-point noise cannot reorder coplanar parts.
+  if (k === 0 || k === 1) return k;
   switch (kind) {
     case 'linear': return k;
     case 'in': return k * k * k;
@@ -134,6 +136,8 @@ function boxOf(solids: Solid[], filter?: (s: Solid) => boolean): AABB {
 
 /** The affine that applies pose and facing, computed once from the rest pose. */
 export function placement(d: Drawing, pose: Pose = 'as-drawn', facing: Facing = 'right'): { mover: Affine; fixed: Affine } {
+  // Directional icons keep the direction in their accessible name.
+  if (d.category === 'arrows') return { mover: IDENTITY, fixed: IDENTITY };
   const authored = d.pose || 'standing';
   const effective = pose === 'as-drawn' ? authored : pose;
   const rest = modelSolids(d).filter((s) => !s.part.only || s.part.only === effective);
@@ -427,6 +431,9 @@ export interface Placed {
   plinth: boolean;
 }
 
+// A plinth spans the entire motion envelope, so every frame and style can share it.
+const plinthCache = new WeakMap<Drawing, Map<string, Solid[]>>();
+
 /** Solids in world space for one frame, after motion, pose, facing and plinth. */
 export function placeSolids(d: Drawing, opts: RenderOptions = {}): Placed {
   const style = opts.style || 'two-tone';
@@ -434,22 +441,32 @@ export function placeSolids(d: Drawing, opts: RenderOptions = {}): Placed {
   const { mover, fixed } = placement(d, opts.pose, opts.facing);
   const effective = !opts.pose || opts.pose === 'as-drawn' ? d.pose || 'standing' : opts.pose;
   const keep = (s: Solid) => !s.part.only || s.part.only === effective;
-  const moved = applyMotion(d, modelSolids(d).filter(keep), opts.phase);
-  const solids = moved.map((s) => transformSolid(s, s.fixed ? fixed : mover));
-  const wantPlinth = opts.plinth ?? (st.plinth === 'always' || (st.plinth === 'scene' && d.kind === 'scene'));
+  const model = modelSolids(d).filter(keep);
+  const place = (s: Solid) => {
+    const matrix = s.fixed ? fixed : mover;
+    return matrix === IDENTITY ? s : transformSolid(s, matrix);
+  };
+  const solids = applyMotion(d, model, opts.phase).map(place);
+  const wantPlinth = opts.plinth ?? (d.plinth?.always || st.plinth === 'always' || (st.plinth === 'scene' && d.kind === 'scene'));
   if (wantPlinth) {
-    const rest = modelSolids(d).filter(keep).map((s) => transformSolid(s, s.fixed ? fixed : mover));
+    const key = `${effective}|${opts.facing || 'right'}`;
+    let bases = plinthCache.get(d);
+    if (!bases) { bases = new Map(); plinthCache.set(d, bases); }
+    const base = bases.get(key);
+    if (base) return { solids: solids.concat(base), plinth: true };
+    const rest = model.map(place);
     const foot = boxOf(rest);
     // Keep the base below the whole motion envelope, not merely the rest pose.
     // A lid can swing downward after the object is turned onto its side.
     if (d.motion) {
       for (let i = 0; i < 16; i++) {
-        const frame = applyMotion(d, modelSolids(d).filter(keep), i / 16)
-          .map((s) => transformSolid(s, s.fixed ? fixed : mover));
+        const frame = applyMotion(d, model, i / 16).map(place);
         foot.min[1] = Math.min(foot.min[1], boxOf(frame).min[1]);
       }
     }
-    solids.push(...plinthSolids(d, foot));
+    const plinth = plinthSolids(d, foot);
+    bases.set(key, plinth);
+    solids.push(...plinth);
   }
   return { solids, plinth: wantPlinth };
 }

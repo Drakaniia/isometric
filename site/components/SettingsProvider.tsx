@@ -26,6 +26,15 @@ export default function SettingsProvider({ children }: { children: React.ReactNo
   const first = useRef(true);
 
   useEffect(() => {
+    if (!settings.systemTheme) return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = () => setSettings(s => ({ ...s, theme: media.matches ? 'dark' : 'light' }));
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [settings.systemTheme]);
+
+  useEffect(() => {
     const stored = sanitize(loadStored());
     const fromUrl = sanitize(settingsFromParams(new URLSearchParams(window.location.search)), stored);
     setSettings(fromUrl);

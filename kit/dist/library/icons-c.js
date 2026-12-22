@@ -160,7 +160,8 @@ export const hourglass = defineDrawing({
         cone([0, 0.2, 0], 0.48, 0.5, { id: 'sand', role: 'accent', group: 'glass', n: 32 }),
         cyl([0, 0.2, 0], 0.55, 1.2, { id: 'bulb-lo', r2: 0.06, role: 'glass', group: 'glass', n: 36, bias: 1 }),
         cyl([0, 1.4, 0], 0.06, 1.2, { id: 'bulb-hi', r2: 0.55, role: 'glass', group: 'glass', n: 36 }),
-        cyl([-0.62, 0.2, 0.62], 0.07, 2.4, { id: 'post3', role: 'detail', group: 'glass', n: 12 }),
+        // Keep the front post in front of the glass throughout the flip.
+        cyl([-0.62, 0.2, 0.62], 0.07, 2.4, { id: 'post3', role: 'detail', group: 'glass', n: 12, bias: 5 }),
     ],
     motion: { duration: 2.6, label: 'it turns over', tracks: [{ group: 'glass', r: { axis: 'z', deg: 180, pivot: [0, 1.4, 0] }, from: 0.1, to: 0.9, ease: 'inOut' }] },
 });

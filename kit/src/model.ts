@@ -100,7 +100,8 @@ export interface Motion {
 
 export type CategoryId =
   | 'shapes' | 'data' | 'code' | 'ai' | 'files' | 'interface' | 'charts' | 'commerce' | 'logistics'
-  | 'industry' | 'communication' | 'media' | 'time' | 'status' | 'arrows' | 'people' | 'health';
+  | 'industry' | 'construction' | 'maps' | 'farm' | 'military' | 'christmas'
+  | 'communication' | 'media' | 'time' | 'status' | 'arrows' | 'people' | 'health';
 
 export interface Drawing {
   id: string;
@@ -117,7 +118,7 @@ export interface Drawing {
   createdAt: string;
   /** The authored pose. Default 'standing'. */
   pose?: 'standing' | 'lying';
-  plinth?: { margin?: number; w?: number; d?: number };
+  plinth?: { margin?: number; w?: number; d?: number; always?: boolean };
   parts: Part[];
   motion?: Motion;
 }
@@ -138,6 +139,11 @@ export const CATEGORIES: Category[] = [
   { id: 'commerce', label: 'Commerce' },
   { id: 'logistics', label: 'Logistics' },
   { id: 'industry', label: 'Industry' },
+  { id: 'construction', label: 'Construction' },
+  { id: 'maps', label: 'Maps' },
+  { id: 'farm', label: 'Farm' },
+  { id: 'military', label: 'Military' },
+  { id: 'christmas', label: 'Christmas' },
   { id: 'communication', label: 'Communication' },
   { id: 'media', label: 'Media' },
   { id: 'time', label: 'Time' },

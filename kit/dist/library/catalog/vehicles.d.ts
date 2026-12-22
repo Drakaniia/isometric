@@ -1,0 +1,15 @@
+import type { Role } from './parts.js';
+export declare const tire: (x: number, z: number, r?: number) => import("./parts.js").Part;
+export declare const axle: (x: number, r?: number) => import("./parts.js").Part[];
+export declare function chassis(length: number): import("./parts.js").Part[];
+export declare const cab: (x: number, role?: Role) => import("./parts.js").Part[];
+export declare function truck(length?: number, role?: Role): import("./parts.js").Part[];
+export declare const freight: (length: number) => import("./parts.js").Part;
+export declare const kiosk: (x: number) => import("./parts.js").Part[];
+export declare const van: import("./parts.js").Drawing;
+export declare const food: import("./parts.js").Drawing;
+export declare const ambulance: import("./parts.js").Drawing;
+export declare function pallet(y: number): import("./parts.js").Part[];
+export declare const lift: import("./parts.js").Part[];
+export declare function pin(x: number, z: number, role?: Role, y?: number): import("./parts.js").Part[];
+export declare const logistics: import("./parts.js").Drawing[];

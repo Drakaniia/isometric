@@ -36,7 +36,13 @@ const tracks = [
 const machine = [
   ...tracks,
   box(0, 0.98, 0, 4, 0.35, 2.46),
-  panel(-0.78, 1.33, 0, 1.78, 1.9, 2, [rect(0.18, 0.2, 1.42, 1.03, 'ink')]),
+  {
+    ...panel(-0.78, 1.33, 0, 1.78, 1.9, 2),
+    decals: {
+      front: [rect(0.14, 0.13, 1.5, 1.64), rect(0.24, 0.24, 1.3, 0.91, 'ink'), rect(0.3, 1.34, 0.38, 0.11, 'detail')],
+      right: [rect(0.19, 0.18, 1.62, 1.01, 'ink')],
+    },
+  },
   box(-0.78, 3.23, 0, 2, 0.14, 2.22),
 ];
 const corners = (x: number, z: number) => [

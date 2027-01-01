@@ -147,7 +147,7 @@ const slot = (n, c, r, level = 0, role = 'body') => container(`pod-${n}-${c}${r}
 /** Zig-zag bracing on a lattice tower face. */
 const bracing = (w, h) => [{
         t: 'segs', stroke: 'soft',
-        segs: Array.from({ length: Math.floor(h / 0.4) }, (_, k) => (k % 2 ? [w - 0.06, 0.1 + k * 0.4, 0.06, 0.5 + k * 0.4] : [0.06, 0.1 + k * 0.4, w - 0.06, 0.5 + k * 0.4])),
+        segs: Array.from({ length: Math.floor((h - 0.2) / 0.4) }, (_, k) => (k % 2 ? [w - 0.06, 0.1 + k * 0.4, 0.06, 0.5 + k * 0.4] : [0.06, 0.1 + k * 0.4, w - 0.06, 0.5 + k * 0.4])),
     }];
 const HANG = 2.4, DROP = HANG - NODE_TOP, TROLLEY_Y = 4.0, BEAM_Y = 4.3;
 const PX = NODE_X[1] + SLOT.x[0], PZ = SLOT.z[1];

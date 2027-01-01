@@ -28,6 +28,7 @@ import { food, van, axle } from './vehicles.js';
 import { sheet, paper } from './office.js';
 import { storefront } from '../commerce.js';
 
+const flatIcon = author('commerce', 'icon', 'lying');
 const scene = author('commerce'),
   icon = author('commerce', 'icon');
 const caseParts = [
@@ -57,7 +58,13 @@ const bag = scene(
   ),
   brief = scene('Briefcase', 'the grip folds down', caseParts, turn('x', 63, 0, 2.65, 0), 'business');
 const parcels = [
-  box(0, 0, 0, 3, 2.19, 2.32, 'body', 0.09),
+  {
+    ...box(0, 0, 0, 3, 2.19, 2.32, 'body', 0.09),
+    decals: {
+      front: [rect(0.26, 1.15, 1.21, 0.73), slots(0.41, 1.28, 8, 0.12, 0.32, 'v', true), ...textLines(0.41, 1.69, 0.68, [1], 0.2, 0.06)],
+      right: [line([[0.23, 0.28], [2.09, 0.28]], 0.8, 'soft'), slots(0.36, 1.45, 2, 0.19, 0.3)],
+    },
+  },
   box(0, 2.19, 0, 0.52, 0.08, 2.32, 'accent'),
   box(0, 1.25, 1.18, 0.52, 0.94, 0.05, 'accent'),
 ];
@@ -72,7 +79,9 @@ const bankCard = panel(
   [
     rect(0.01, 0.39, 3.51, 0.41, 'ink', 0),
     rect(0.35, 1.11, 0.66, 0.53, 'accent'),
-    ...textLines(1.5, 1.39, 1.5, [1]),
+    line([[0.68, 1.12], [0.68, 1.64]], 0.7), line([[0.35, 1.38], [1.01, 1.38]], 0.7),
+    ...textLines(1.34, 1.18, 1.15, [1, 0.65], 0.25),
+    dot(2.87, 1.62, 0.23, 'detail'), dot(3.09, 1.62, 0.23, 'face'),
   ],
   'body',
   0.19
@@ -137,6 +146,7 @@ export const commerce = [
       tray(0, 0, 0, 6, 3.63),
       panel(-1.3, 0.18, -0.65, 2.55, 2.12, 1.66, [rect(0.3, 0.64, 1.08, 1.12), rect(1.6, 0.64, 0.72, 1.48)]),
       tray(-1.3, 2.3, -0.65, 3, 2.32),
+      ...repeat(7, i => box(-2.5 + i * 0.4, 2.01, 0.48, 0.4, 0.29, 0.69, i % 2 ? 'face' : 'detail', 0.05)),
       box(2, 0.18, 1, 0.84, 0.84, 0.84, 'accent'),
     ],
     [-2.18, 0, 0],
@@ -144,16 +154,16 @@ export const commerce = [
   ),
   scene(
     'Refund',
-    'a coin returns to the parcel',
+    'the refund coin rises beside the parcel',
     [
       ...parcels.slice(0, 1),
       tilt(tray(0, 2.19, -1.77, 3, 1.22), 'x', 42, 0, 2.19, -1.16),
       disc(2.13, 0.79, 0.54, 0.79, 0.26, 'accent', [dot(0.79, 0.79, 0.48, 'face')]),
     ],
-    [0, 0.8, 0],
+    [0, 1.23, 0],
     'returns money'
   ),
-  scene(
+  author('commerce', 'scene', 'lying')(
     'Invoices',
     'the latest bill slides free',
     [
@@ -176,7 +186,14 @@ export const commerce = [
     'the parasol turns',
     [
       ...axle(0),
-      box(0, 0.9, 0, 3.2, 1.28, 2, 'body', 0.13),
+      {
+          ...box(0, 0.9, 0, 3.2, 1.28, 2, 'body', 0.13),
+          decals: {
+            front: [line([[1.32, 0.54], [1.6, 1.08], [1.88, 0.54], [1.32, 0.54]]), dot(1.6, 0.41, 0.27, 'accent')],
+            top: [rect(0.13, 0.15, 1.3, 1.7, 'detail'), rect(1.77, 0.15, 1.3, 1.7, 'detail')],
+          },
+        },
+        box(1.29, 0, 0, 0.12, 0.9, 0.83, 'detail'),
       drum(0, 2.18, 0, 0.08, 2.29),
       ...repeat(8, (i) =>
         moving(
@@ -200,15 +217,17 @@ export const commerce = [
     'Espresso machine',
     'the cup moves under the spout',
     [
-      tray(0, 0, 0, 3.1, 3),
-      box(0, 0.18, -0.78, 3, 2.71, 1.37),
+      tray(0, 0, 0, 3.1, 3, [slots(0.26, 1.68, 13, 0.21, 1.06)]),
+      box(0, 0.18, -0.78, 3, 1.82, 1.37),
       panel(0, 2, 0, 3.1, 1.25, 2.91, [
-        dot(0.51, 0.56, 0.31, 'face'),
+        dot(0.51, 0.56, 0.31, 'face'), line([[0.51, 0.56], [0.62, 0.39]]),
         dot(1.54, 0.52, 0.21),
         slots(2, 0.3, 5, 0.15, 0.46),
       ]),
       drum(0, 1.55, 0.81, 0.21, 0.45, 'ink'),
-      drum(-0.7, 0.18, 0.77, 0.63, 0.86, 'accent'),
+      moving({ ...drum(-0.7, 0.18, 0.77, 0.63, 0.86, 'accent'), decals: { top: [dot(0.63, 0.63, 0.52)] } }),
+      moving(arch(-0.11, 0.61, 0.69, 0.32, 0.1, 0.16, 'accent', -90, 90)),
+      drum(1.14, 0.81, 0.97, 0.075, 1.19, 'detail'),
     ],
     [0.71, 0, 0],
     'coffee'
@@ -267,7 +286,7 @@ export const commerce = [
     [0, 0.81, 0],
     'checkout'
   ),
-  scene(
+  author('commerce', 'scene', 'lying')(
     'Card payment',
     'the credit card slides into the reader',
     [...pad, tray(0, 0.29, 2.58, 1.8, 1.7, [rect(0.21, 0.17, 0.54, 0.38)], 'accent', 0.09)],
@@ -286,10 +305,17 @@ export const commerce = [
     'subscription'
   ),
   icon('Bag', 'the handles tilt', bagParts, turn('x', -33, 0, 2.75, 0), 'shopping'),
-  icon(
+  flatIcon(
     'Coupon',
     'the stub pulls away',
-    [tray(0, 0, 0, 3, 2, [slots(2.7, 0.23, 6, 0.28, 0.13, 'h')]), box(2, 0, 0, 0.95, 0.18, 2, 'accent', 0.12)],
+    [
+        tray(0, 0, 0, 3, 2, [
+          dot(0.69, 0.64, 0.21, 'detail'), dot(1.35, 1.37, 0.21, 'detail'),
+          line([[0.62, 1.47], [1.41, 0.51]], 1.8), slots(1.93, 0.39, 4, 0.15, 1.22, 'v', true),
+          slots(2.7, 0.23, 6, 0.28, 0.13, 'h'),
+        ]),
+        tray(1.975, 0, 0, 0.95, 2, [slots(0.27, 0.31, 3, 0.2, 1.38)], 'accent'),
+      ],
     [0.62, 0, 0],
     'voucher discount'
   ),
@@ -297,8 +323,11 @@ export const commerce = [
     'Gift',
     'the ribbon and lid lift',
     [
-      box(0, 0, 0, 2.7, 1.85, 2.7, 'body', 0.14),
-      tray(0, 1.85, 0, 2.94, 2.94, [], 'accent', 0.47),
+      {
+        ...box(0, 0, 0, 2.7, 1.85, 2.7, 'body', 0.14),
+        decals: { front: [rect(1.14, 0, 0.42, 1.85, 'accent', 0)], right: [rect(1.14, 0, 0.42, 1.85, 'accent', 0)] },
+      },
+      tray(0, 1.85, 0, 2.94, 2.94, [rect(1.26, 0, 0.42, 2.94, 'face', 0), rect(0, 1.26, 2.94, 0.42, 'face', 0)], 'accent', 0.47),
       ...[-0.46, 0.46].map((x) => arch(x, 2.31, -0.14, 0.48, 0.15, 0.28, 'accent')),
     ],
     [0, 0.65, 0],
@@ -321,7 +350,8 @@ export const commerce = [
         ],
         0.27
       ),
-      disc(-0.96, 1, 0.27, 0.26, 0.12, 'accent'),
+      disc(-0.96, 1, 0.27, 0.26, 0.12, 'accent', [dot(0.26, 0.26, 0.13, 'face')]),
+        panel(0.62, 0.41, 0.31, 1.96, 1.18, 0.08, [slots(0.24, 0.18, 11, 0.15, 0.52, 'v', true), ...textLines(0.25, 0.86, 1.11, [1])]),
     ].map(moving),
     turn('z', 22, -0.96, 1, 0),
     'price'
@@ -375,7 +405,14 @@ export const commerce = [
   icon(
     'Hoodie',
     'the hood tips back',
-    [cut(0, 0, 0, tee, 0.55), panel(0, 0.49, 0.64, 1.87, 0.8, 0.19), arch(0, 3.33, 0, 0.86, 0.4, 0.6, 'accent')],
+    [
+        { ...cut(0, 0, 0, tee, 0.55), decals: { front: [
+          line([[1.95, 0.31], [1.95, 1.43]]), line([[2.49, 0.31], [2.49, 1.19]]),
+          line([[1.07, 3.26], [3.37, 3.26]], 0.8, 'soft'),
+        ] } },
+        panel(0, 0.49, 0.645, 1.87, 0.8, 0.19, [line([[0.41, 0], [0, 0.48]]), line([[1.46, 0], [1.87, 0.48]])]),
+        arch(0, 3.33, 0, 0.86, 0.4, 0.6, 'accent'),
+      ],
     turn('x', -33, 0, 3.33, 0),
     'clothes'
   ),
@@ -392,7 +429,7 @@ export const commerce = [
     [
       counter,
       tray(0, 2.06, 0, 3.56, 2.15),
-      drum(0, 2.24, 0, 0.54, 0.41, 'body', 0.91),
+      { ...drum(0, 2.24, 0, 0.54, 0.41, 'body', 0.91), decals: { top: [dot(0.91, 0.91, 0.78, 'detail'), dot(0.91, 0.91, 0.12)] } },
       drum(0, 2.24, -0.88, 0.09, 0.91, 'detail'),
       box(0, 3.15, -0.42, 0.17, 0.14, 1.07, 'accent'),
     ],
@@ -463,7 +500,7 @@ export const commerce = [
     { t: [0, 0.89, 0], r: { axis: 'x', deg: 180, pivot: [0, 1.14, 0] } },
     'money'
   ),
-  icon(
+  flatIcon(
     'Cash',
     'the bundle slides out',
     [
@@ -495,7 +532,7 @@ export const commerce = [
     turn('x', -21, 0, 3.59, 0),
     'bill'
   ),
-  icon(
+  flatIcon(
     'Card terminal',
     'the card slides out',
     [...pad, tray(0, 0.27, 2.16, 1.9, 1.22, [], 'accent', 0.11)],
@@ -569,21 +606,15 @@ export const commerce = [
     'Piggy bank',
     'the coin drops into the slot',
     [
-      panel(0, 0.46, 0, 3.17, 2.12, 1.67, [dot(1.03, 0.89, 0.11)], 'body', 0.91),
-      box(-1.67, 1.01, 0, 0.58, 0.57, 1.12, 'face', 0.14),
-      ...[-0.87, 0.87].map((x) => box(x, 0, 0, 0.47, 0.67, 1.06)),
-      cut(
-        -0.94,
-        2.21,
-        0,
-        [
-          [-0.43, 0],
-          [0, 0.87],
-          [0.36, 0],
-        ],
-        0.32
-      ),
-      disc(0, 3.23, 0, 0.53, 0.11, 'accent'),
+      {
+        ...panel(0, 0.46, 0, 3.17, 2.12, 1.67, [], 'body', 0.91),
+        decals: { front: [dot(2.45, 0.88, 0.1)], top: [rect(1.04, 0.74, 1.09, 0.19, 'ink')] },
+      },
+      tilt(disc(1.44, 1.41, 0, 0.48, 0.42, 'face', [dot(0.31, 0.48, 0.075), dot(0.65, 0.48, 0.075)]), 'y', 90, 1.44, 1.41, 0),
+      ...[-0.87, 0.87].map((x) => box(x, 0, 0, 0.47, 0.58, 1.06)),
+      ...[-0.59, 0.35].map(z => cut(0.92, 2.26, z, [[-0.44, 0], [0.26, 0.78], [0.37, 0]], 0.24)),
+      arch(-1.75, 1.68, -0.07, 0.31, 0.1, 0.14, 'detail', 0, 300),
+      disc(0, 3.34, -0.055, 0.53, 0.11, 'accent', [dot(0.53, 0.53, 0.39, 'accent'), line([[0.53, 0.32], [0.53, 0.74]])]),
     ],
     [0, -1.23, 0],
     'savings'

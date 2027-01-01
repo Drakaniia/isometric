@@ -28,7 +28,7 @@ export const media = [
         slate(2.6, 'face'),
         slate(3.16, 'accent'),
     ], turn('z', 24, -2.21, 3.16, 0), 'movie slate'),
-    scene('Record player', 'the record spins', [
+    author('media', 'scene', 'lying')('Record player', 'the record spins', [
         tray(0, 0, 0, 5.53, 4.56, [dot(4.94, 3.98, 0.21), dot(4.31, 3.98, 0.16, 'accent')], 'body', 0.83),
         ...record.map(moving),
         drum(2.17, 0.83, -1.37, 0.31, 0.61),
@@ -59,11 +59,13 @@ export const media = [
     ], [0.66, 0, 0], 'cinema'),
     scene('Camera lens', 'the focus ring extends', [
         drum(0, 0, 0, 1.44, 0.36),
-        drum(0, 0.36, 0, 1.68, 1.84, 'detail'),
+        drum(0, 0.36, 0, 1.68, 0.69, 'detail'),
+        drum(0, 1.05, 0, 1.72, 0.18, 'ink'),
+        drum(0, 1.23, 0, 1.68, 0.97, 'detail'),
         drum(0, 2.2, 0, 1.84, 0.47, 'accent'),
         drum(0, 2.67, 0, 1.61, 0.19, 'ink'),
-        drum(0, 2.86, 0, 1.17, 0.08, 'glass'),
-    ].map((p, i) => (i > 1 ? moving(p) : p)), [0, 0.57, 0], 'photography zoom'),
+        { ...drum(0, 2.86, 0, 1.17, 0.08, 'glass'), decals: { top: [dot(1.17, 1.17, 0.83), dot(0.86, 0.83, 0.17, 'face')] } },
+    ].map((p, i) => (i >= 4 ? moving(p) : p)), [0, 0.57, 0], 'photography zoom'),
     scene('Random generator', 'the top die spins', [
         dice(0, 'body'),
         dice(1.43, 'detail'),
@@ -91,8 +93,8 @@ export const media = [
         disc(-1.17, 2.26, 0.25, 0.49, 0.11, 'accent'),
     ], [0, 0.35, 0], 'photo landscape'),
     icon('Camera', 'the shutter clicks', [
-        panel(0, 0, 0, 3.89, 2.69, 1.39),
-        disc(0, 1.34, 0.7, 0.88, 0.36, 'detail', [dot(0.88, 0.88, 0.56, 'ink')]),
+        panel(0, 0, 0, 3.89, 2.69, 1.39, [rect(0.23, 0.25, 0.69, 0.31, 'detail'), rect(2.89, 0.25, 0.69, 0.41, 'ink'), slots(0.26, 1.08, 4, 0.13, 1.22)]),
+        disc(0, 1.34, 0.7, 0.88, 0.36, 'detail', [dot(0.88, 0.88, 0.72, 'face'), dot(0.88, 0.88, 0.56, 'ink'), dot(0.71, 0.69, 0.14, 'face')]),
         box(-0.96, 2.69, 0, 0.91, 0.29, 0.77, 'accent'),
     ], [0, -0.22, 0], 'photo'),
     icon('Sound', 'the sound waves travel outward', [

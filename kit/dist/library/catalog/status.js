@@ -45,8 +45,11 @@ export const status = [
     anatomy(lock, [panel(0, 0.23, 0.7, 2.96, 0.61, 0.17, [slots(0.22, 0.12, 12, 0.23, 0.37, 'v', true)])]),
     scene('Lighthouse', 'the beacon sweeps the horizon', [
         drum(0, 0, 0, 2.08, 0.32),
-        drum(0, 0.32, 0, 1.32, 3.33, 'body', 0.86),
-        drum(0, 1.49, 0, 1.23, 0.82, 'accent', 1.11),
+        drum(0, 0.32, 0, 1.32, 1.17, 'body', 1.16),
+        drum(0, 1.49, 0, 1.16, 0.82, 'accent', 1.05),
+        drum(0, 2.31, 0, 1.05, 1.34, 'body', 0.86),
+        panel(0, 0.32, 1.28, 0.53, 0.89, 0.13, [dot(0.38, 0.52, 0.055)], 'detail', 0.16),
+        disc(0, 2.97, 0.94, 0.21, 0.1, 'detail', [dot(0.21, 0.21, 0.14)]),
         drum(0, 3.65, 0, 1.42, 0.24),
         drum(0, 3.89, 0, 0.87, 1.16, 'glass'),
         moving(disc(0, 4.46, 0.88, 0.41, 0.22, 'accent')),
@@ -56,7 +59,7 @@ export const status = [
         drum(0, 0, 0, 1.19, 0.29),
         drum(0, 0.29, 0, 0.23, 2.24),
         ...[
-            panel(0, 2.53, 0, 1.71, 1.27, 3.18),
+            { ...panel(0, 2.53, 0, 1.71, 1.27, 3.18), decals: { right: [slots(1.92, 0.36, 6, 0.15, 0.55), dot(0.44, 0.63, 0.12)] } },
             disc(0, 3.16, 1.59, 0.57, 0.38, 'accent', [dot(0.57, 0.57, 0.39)]),
             box(0, 3.8, 0.22, 1.93, 0.17, 3.63),
         ].map((p) => moving(tilt(p, 'x', 21, 0, 2.53, 0))),
@@ -79,7 +82,7 @@ export const status = [
             ], 2.18),
         ]),
     ], [0, 0, 0.65], 'password login'),
-    scene('Identity check', 'the scanner crosses the card', [
+    author('status', 'scene', 'lying')('Identity check', 'the scanner crosses the card', [
         tray(0, 0, 0, 4.41, 3.11, [
             rect(0.29, 0.39, 1.42, 2.19, 'detail'),
             dot(0.99, 1.16, 0.44, 'face'),
@@ -97,7 +100,7 @@ export const status = [
             [-0.51, -1.54],
         ], 0.54, 'accent'),
     ], [0, 0.47, 0], 'success done'),
-    icon('Star', 'the star spins', [cut(0, 0, 0, star, 0.47, 'accent', 'y')], turn('y', 72, 0, 0, 0), 'favorite'),
+    author('status', 'icon', 'lying')('Star', 'the star spins', [cut(0, 0, 0, star, 0.47, 'accent', 'y')], turn('y', 72, 0, 0, 0), 'favorite'),
     icon('Bolt', 'the lightning bolt strikes', [
         cut(0, 0, 0, [
             [-0.37, 0],
@@ -110,7 +113,7 @@ export const status = [
     ], [-0.21, -0.63, 0], 'lightning power'),
     icon('Lock', 'the lock opens', lockParts, [0, 0.67, 0], 'privacy secure'),
     icon('Heart', 'the heart beats forward', [cut(0, 0, 0, heart, 0.93, 'accent')], [0, 0.29, 0.39], 'love like'),
-    icon('Key', 'the key slides into place', [
+    author('status', 'icon', 'lying')('Key', 'the key slides into place', [
         keyRing,
         cut(0, -0.43, 0, [
             [1.19, -0.29],

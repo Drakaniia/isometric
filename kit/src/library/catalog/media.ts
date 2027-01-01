@@ -74,7 +74,7 @@ export const media = [
     turn('z', 24, -2.21, 3.16, 0),
     'movie slate'
   ),
-  scene(
+  author('media', 'scene', 'lying')(
     'Record player',
     'the record spins',
     [
@@ -138,11 +138,13 @@ export const media = [
     'the focus ring extends',
     [
       drum(0, 0, 0, 1.44, 0.36),
-      drum(0, 0.36, 0, 1.68, 1.84, 'detail'),
+      drum(0, 0.36, 0, 1.68, 0.69, 'detail'),
+        drum(0, 1.05, 0, 1.72, 0.18, 'ink'),
+        drum(0, 1.23, 0, 1.68, 0.97, 'detail'),
       drum(0, 2.2, 0, 1.84, 0.47, 'accent'),
       drum(0, 2.67, 0, 1.61, 0.19, 'ink'),
-      drum(0, 2.86, 0, 1.17, 0.08, 'glass'),
-    ].map((p, i) => (i > 1 ? moving(p) : p)),
+      { ...drum(0, 2.86, 0, 1.17, 0.08, 'glass'), decals: { top: [dot(1.17, 1.17, 0.83), dot(0.86, 0.83, 0.17, 'face')] } },
+    ].map((p, i) => (i >= 4 ? moving(p) : p)),
     [0, 0.57, 0],
     'photography zoom'
   ),
@@ -204,8 +206,8 @@ export const media = [
     'Camera',
     'the shutter clicks',
     [
-      panel(0, 0, 0, 3.89, 2.69, 1.39),
-      disc(0, 1.34, 0.7, 0.88, 0.36, 'detail', [dot(0.88, 0.88, 0.56, 'ink')]),
+      panel(0, 0, 0, 3.89, 2.69, 1.39, [rect(0.23, 0.25, 0.69, 0.31, 'detail'), rect(2.89, 0.25, 0.69, 0.41, 'ink'), slots(0.26, 1.08, 4, 0.13, 1.22)]),
+      disc(0, 1.34, 0.7, 0.88, 0.36, 'detail', [dot(0.88, 0.88, 0.72, 'face'), dot(0.88, 0.88, 0.56, 'ink'), dot(0.71, 0.69, 0.14, 'face')]),
       box(-0.96, 2.69, 0, 0.91, 0.29, 0.77, 'accent'),
     ],
     [0, -0.22, 0],

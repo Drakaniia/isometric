@@ -1,4 +1,4 @@
-import { author, block as box, panel, tray, drum, disc, orb, cut, arch, tilt, moving, repeat, turn, spin, dot, rect, line, plus, } from './parts.js';
+import { author, block as box, panel, tray, drum, disc, orb, cut, arch, tilt, moving, repeat, turn, spin, dot, rect, line, plus, link, grid, slots, } from './parts.js';
 import { posts, roof } from './construction.js';
 const scene = author('health');
 const trace = line([
@@ -13,9 +13,15 @@ const trace = line([
 ], 2.28);
 const pediment = [
     tray(0, 0, 0, 6.38, 4.83),
-    box(-1.27, 0.18, 0, 3.09, 4.11, 3.83),
-    ...repeat(3, (i) => box(-1.27, 0.84 + i * 1.06, 1.93, 2.64, 0.61, 0.11, 'detail')),
-    panel(1.4, 0.18, 0, 2.19, 2.31, 3.81, [rect(0.5, 0.76, 1.19, 1.55, 'glass')]),
+    {
+        ...box(-1.27, 0.18, 0, 3.09, 4.11, 3.83),
+        decals: {
+            right: grid(0.4, 0.49, 4, 3, 0.57, 0.61, 0.25),
+            top: [rect(0.24, 0.21, 2.61, 3.41), slots(0.71, 0.58, 7, 0.27, 0.69)],
+        },
+    },
+    ...repeat(3, (i) => panel(-1.27, 0.84 + i * 1.06, 1.97, 2.64, 0.61, 0.11, grid(0.09, 0.07, 4, 1, 0.54, 0.47, 0.1, { fill: 'glass', stroke: true }), 'detail', 0.03)),
+    panel(1.4, 0.18, 0, 2.19, 2.31, 3.81, [rect(0.5, 0.76, 1.19, 1.55, 'glass'), line([[1.095, 0.76], [1.095, 2.31]]), plus(1.095, 0.28, 0.21, 'ink')]),
     box(1.4, 1.84, 2.18, 2.39, 0.16, 0.63),
 ];
 const cross = [
@@ -54,7 +60,10 @@ export const health = [
         ...posts(2.01, 1.14, 1, 0.16),
         tray(0, 1, 0, 4.68, 2.69, [], 'detail'),
         box(0.68, 1.18, 0, 3.23, 0.61, 2.61, 'face', 0.15),
-        box(-1.64, 1.18, 0, 1.39, 0.61, 2.61, 'accent', 0.16),
+        moving(box(-1.64, 1.18, 0, 1.39, 0.61, 2.61, 'accent', 0.16)),
+        moving(box(-1.72, 1.79, 0, 0.92, 0.25, 1.85, 'face', 0.21)),
+        ...[-1.36, 1.36].map(z => panel(0.38, 1.18, z, 2.38, 0.91, 0.11, grid(0.13, 0.29, 4, 1, 0.44, 0.29, 0.12))),
+        box(2.43, 0.86, 0, 0.18, 1.08, 2.73),
         box(-2.56, 0.21, 0, 0.17, 2.48, 2.83),
     ], turn('z', -32, -0.94, 1.18, 0), 'patient ward'),
     scene('Hospital', 'the rooftop cross rises', [...pediment, cut(-1.23, 5.11, -0.21, cross, 0.42, 'accent')], [0, 0.54, 0], 'clinic emergency'),
@@ -134,6 +143,7 @@ export const health = [
         panel(0, 2.8, -0.33, 2.41, 1.86, 2.18, [rect(0.29, 0.31, 1.83, 0.68, 'ink')]),
         roof(0, 4.86, -1.67, 2.97, 2.69, 0.96),
         ...repeat(6, (i) => box(0, 2.23 - i * 0.43, 1.86 + i * 0.39, 1.39, 0.14, 0.41)),
+        ...[-0.76, 0.76].map(x => tilt(link(1.53, 2.65, -x, 3.94, 0, 0.17), 'y', -90, 0, 0, 0)),
         drum(1.51, 2.8, 1.41, 0.07, 3.31),
         cut(1.51, 5.09, 1.41, [
             [0, 0],

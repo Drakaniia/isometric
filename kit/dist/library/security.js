@@ -170,7 +170,7 @@ export const firewallGateway = defineDrawing({
         box([GX0, F + WALL_H, GZ1], [GX1 - GX0, 0.6, 0.2], { id: 'post-b', role: 'face' }),
         box([GX0, F + WALL_H + 0.6, GZ0 - 0.2], [GX1 - GX0, 0.45, GZ1 - GZ0 + 0.4], {
             id: 'lintel', role: 'detail',
-            decals: { right: [{ t: 'rect', x: 0.1, y: 0.1, w: 1.0, h: 0.25, r: 0.03, fill: 'ink' }, { t: 'bar', x: 0.2, y: 0.2, w: 0.5, h: 0.05, fill: 'accent' }, { t: 'circle', cx: 1.2, cy: 0.225, r: 0.06, fill: 'accent' }], front: [slots(0.05, 0.05, 3, 0.1, 0.35, 'h')] },
+            decals: { right: [{ t: 'rect', x: 0.1, y: 0.1, w: 1.0, h: 0.25, r: 0.03, fill: 'ink' }, { t: 'bar', x: 0.2, y: 0.2, w: 0.5, h: 0.05, fill: 'accent' }, { t: 'circle', cx: 0.94, cy: 0.225, r: 0.06, fill: 'accent' }], front: [slots(0.05, 0.05, 3, 0.1, 0.35, 'h')] },
         }),
         box([GX1, F + 0.6, GZ0], [0.08, 0.1, GZ1 - GZ0], { id: 'arm', role: 'ink', group: 'arm', decals: { right: [slots(0.05, 0.02, 6, 0.12, 0.06, 'v', true)] } }),
         // Packets.
@@ -291,8 +291,8 @@ const shackle = [
     [0, 0], [0.18, 0], [0.18, 0.42], [0.26, 0.55], [0.5, 0.62], [0.74, 0.55], [0.82, 0.42], [0.82, 0], [1, 0], [1, 0.5], [0.9, 0.72], [0.7, 0.86], [0.5, 0.9], [0.3, 0.86], [0.1, 0.72], [0, 0.5],
 ];
 const scrambled = [
-    ...grid(0.08, 0.08, 4, 4, 0.1, 0.1, 0.025, { fill: 'face', stroke: false }),
-    { t: 'rect', x: 0.2, y: 0.2, w: 0.1, h: 0.1, fill: 'accent' },
+    ...grid(0.08, 0.06, 4, 3, 0.105, 0.1, 0.04, { fill: 'face', stroke: false }),
+    { t: 'rect', x: 0.225, y: 0.2, w: 0.105, h: 0.1, fill: 'accent' },
 ];
 const ROTORS = [2.9, 3.7, 4.5];
 export const encryptionLine = defineDrawing({
@@ -323,7 +323,7 @@ export const encryptionLine = defineDrawing({
                 front: [
                     { t: 'rect', x: 0.2, y: 0.2, w: 1.0, h: 0.5, r: 0.04, fill: 'ink' },
                     ...textLines(0.3, 0.32, 0.7, [1, 0.6], 0.14, 0.05, 'face'),
-                    ...grid(1.5, 0.22, 4, 2, 0.28, 0.2, 0.07, { fill: 'face' }),
+                    ...grid(1.5, 0.22, 4, 2, 0.22, 0.2, 0.07, { fill: 'face' }),
                     slots(0.2, 0.85, 12, 0.2, 0.25, 'v'),
                 ],
                 right: [slots(0.15, 0.2, 5, 0.25, 0.8, 'h')],
@@ -337,7 +337,7 @@ export const encryptionLine = defineDrawing({
         })),
         // Output belt, cabinet and crate.
         box([5.2, F, 2.1], [1.4, 0.45, 1.0], { id: 'belt-out', role: 'detail', decals: { top: [slots(0.15, 0.05, 7, 0.18, 0.9, 'v')], front: [slots(0.1, 0.1, 7, 0.2, 0.25, 'v')] } }),
-        box([5.4, F + 0.45, 2.35], [0.7, 0.5, 0.5], { id: 'crate-cipher', role: 'ink', group: 'cipher', r: 0.04, axis: 'y', decals: { top: scrambled, front: [slots(0.1, 0.1, 4, 0.14, 0.3, 'h', true)] } }),
+        box([5.4, F + 0.45, 2.35], [0.7, 0.5, 0.5], { id: 'crate-cipher', role: 'ink', group: 'cipher', r: 0.04, axis: 'y', decals: { top: scrambled, front: [slots(0.1, 0.1, 4, 0.1, 0.5, 'h', true)] } }),
         box([6.6, F, 1.6], [1.4, 2.6, 1.8], {
             id: 'cabinet', role: 'body',
             decals: {

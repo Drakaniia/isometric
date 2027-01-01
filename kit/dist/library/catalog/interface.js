@@ -6,25 +6,39 @@ import { pieChart } from '../charts.js';
 import { cursor, lens } from './intelligence.js';
 import { monitor } from './office.js';
 const scene = author('interface'), icon = author('interface', 'icon');
+const flatScene = author('interface', 'scene', 'lying'), flatIcon = author('interface', 'icon', 'lying');
 const chart = author('charts'), mark = author('charts', 'icon');
 const frame = [
     tray(0, 0, 0, 4.8, 3.7),
-    tray(0, 0.68, 0, 3.91, 2.82, textLines(0.37, 0.6, 3, [1, 0.67, 0.85], 0.52, 0.14), 'accent'),
+    tray(0, 0.68, 0, 3.91, 2.82, [
+        dot(0.5, 0.52, 0.15, 'face'), ...textLines(0.86, 0.45, 2.13, [0.72], 0.2, 0.14, 'ink'),
+        rect(0.38, 0.94, 1.05, 1.44), ...textLines(1.69, 1.06, 1.86, [1, 0.68, 0.82], 0.47, 0.1, 'face'),
+    ], 'accent'),
 ];
-const windowPanel = scene('Panel', 'the upper panel separates', frame, [0, 0.7, 0], 'floating window');
-const layout = scene('Layout', 'the sidebar rises', [
+const windowPanel = flatScene('Panel', 'the upper panel separates', frame, [0, 0.7, 0], 'floating window');
+const layout = flatScene('Layout', 'the sidebar rises', [
     tray(0, 0, 0, 5.5, 3.96),
-    box(-1.98, 0.18, 0, 1, 0.54, 3.5, 'accent', 0.09),
-    ...repeat(3, (i) => box(0.52, 0.18, i * 1.19 - 1.19, 3.6, 0.23, 1, 'body', 0.09)),
+    tray(-1.98, 0.18, 0, 1, 3.5, [dot(0.5, 0.53, 0.24, 'face'), ...textLines(0.18, 1.16, 0.64, [1, 0.73, 0.85, 1], 0.52, 0.11, 'ink')], 'accent', 0.54),
+    ...repeat(3, (i) => tray(0.52, 0.18, i * 1.19 - 1.19, 3.6, 1, [rect(0.22, 0.22, 0.56, 0.56, 'detail'), ...textLines(1, 0.31, 2.11, [1, 0.54 + 0.12 * i], 0.28)], 'body', 0.23)),
 ], [0, 0.56, 0], 'dashboard');
 const keybed = repeat(4, (j) => repeat(10, (i) => box((i - 4.5) * 0.48, 0.54, (j - 1.5) * 0.48, 0.41, 0.21, 0.41, i === 7 && j === 2 ? 'accent' : 'body', 0.05)));
 const phone = [
     tray(0, 0, 0, 2.34, 4.3, [rect(0.15, 0.15, 2.04, 4, 'ink')]),
     tray(0, 0.65, 0, 2.08, 3.98, grid(0.2, 0.2, 3, 5, 0.49, 0.6, 0.1), 'detail'),
-    tray(0, 1.37, 0, 2.34, 4.3, [rect(0.82, 0.23, 0.7, 0.14, 'ink')], 'accent'),
+    tray(0, 1.37, 0, 2.34, 4.3, [
+        rect(0.12, 0.12, 2.1, 4.06, 'face', 0.21), rect(0.82, 0.23, 0.7, 0.14, 'ink'),
+        rect(0.29, 0.62, 1.76, 1, 'accent', 0.12), ...grid(0.3, 1.87, 3, 3, 0.48, 0.47, 0.15, { r: 0.11 }),
+        rect(0.75, 3.89, 0.84, 0.08, 'ink'),
+    ], 'accent'),
 ];
 const house = [
-    panel(0, 0, 0, 2, 1.46, 1.8, [rect(0.69, 0.56, 0.62, 0.9)]),
+    {
+        ...box(0, 0, 0, 2, 1.46, 1.8),
+        decals: {
+            front: [rect(0.69, 0.56, 0.62, 0.9), dot(1.18, 1.04, 0.045)],
+            right: [rect(0.51, 0.38, 0.78, 0.66, 'detail'), line([[0.9, 0.38], [0.9, 1.04]], 0.7)],
+        },
+    },
     cut(0, 1.46, -1, [
         [-1.17, 0],
         [0, 1.04],
@@ -56,25 +70,35 @@ export const ui = [
     anatomy(devices, [disc(7.06, 0.12, 0.18, 0.12, 2.59), disc(7.06, 0.12, 2.77, 0.12, 0.39, 'accent')]),
     anatomy(windowPanel, [drum(0, 0.18, 0, 1.29, 0.37, 'detail')]),
     anatomy(layout, [...[-1.6, 1.6].map((z) => drum(2.52, 0.18, z, 0.08, 0.19, 'detail'))]),
-    scene('Smartwatch', 'the minute hand sweeps', [
+    flatScene('Smartwatch', 'the minute hand sweeps', [
         tray(0, 0, 0, 1.49, 6, [slots(0.74, 0.31, 4, 0.23, 0.08, 'h')], 'detail'),
-        tray(0, 0.18, 0, 2.56, 2.7, [dot(1.28, 1.35, 1.09, 'body'), tickRing(1.28, 1.35, 0.92, 12, 3)], 'face', 0.57),
+        tray(0, 0.18, 0, 2.56, 2.7, [dot(1.28, 1.35, 1.09, 'body'), tickRing(1.28, 1.35, 0.92, 12, 3), line([[1.28, 1.35], [1.72, 1.62]], 1.8)], 'face', 0.57),
+        drum(0, 0.84, 0, 0.12, 0.07, 'ink'),
+        box(1.36, 0.31, 0, 0.16, 0.29, 0.58, 'detail', 0.06),
         box(0, 0.75, -0.38, 0.15, 0.09, 0.85, 'accent'),
     ], turn('y', 125, 0, 0.75, 0), 'wearable time'),
-    scene('Mechanical keyboard', 'the highlighted key presses down', [tray(0, 0, 0, 5.17, 2.32, [], 'face', 0.4), ...keybed], [0, -0.13, 0], 'typing'),
-    scene('Design layers', 'the controls lift off the wireframe', [
+    flatScene('Mechanical keyboard', 'the highlighted key presses down', [
+        tray(0, 0, 0, 5.17, 2.32, [], 'face', 0.4),
+        ...repeat(4, j => repeat(10, i => box((i - 4.5) * 0.48, 0.4, (j - 1.5) * 0.48, 0.22, 0.14, 0.22, 'detail'))),
+        ...keybed,
+    ], [0, -0.13, 0], 'typing'),
+    flatScene('Design layers', 'the controls lift off the wireframe', [
         ...frame.slice(0, 1),
         tray(0, 0.59, 0, 4.8, 3.7, grid(0.31, 0.41, 3, 2, 1.23, 1.29, 0.21)),
         tray(0, 1.33, 0, 4.8, 3.7, textLines(0.45, 0.65, 3, [0.5, 1, 0.84], 0.48), 'accent'),
     ], [0, 0.67, 0], 'ui design'),
-    scene('Exploded phone', 'the cover slides away', phone, [0, 0.8, -0.51], 'mobile smartphone'),
+    flatScene('Exploded phone', 'the cover slides away', phone, [0, 0.8, -0.51], 'mobile smartphone'),
     scene('Retro computer', 'the floppy slides out', [
         panel(0, 0, 0, 3.94, 1, 2.6, [rect(0.43, 0.31, 1.82, 0.26, 'ink'), slots(2.78, 0.32, 5, 0.16, 0.37)]),
-        panel(0, 1, 0, 3.44, 2.67, 2.24, [rect(0.25, 0.23, 2.94, 1.86, 'ink', 0.24), dot(2.88, 2.39, 0.09)], 'body', 0.28),
+        panel(0, 1, 0, 3.44, 2.67, 2.24, [
+            rect(0.25, 0.23, 2.94, 1.86, 'ink', 0.24), dot(2.88, 2.39, 0.09),
+            line([[0.58, 0.65], [0.91, 0.88], [0.58, 1.11]], 1.5, 'face'),
+            line([[1.08, 1.1], [1.55, 1.1]], 1.5, 'face'), slots(0.43, 2.25, 6, 0.14, 0.21),
+        ], 'body', 0.28),
         tray(0, 0, 2.76, 3.76, 1.5, grid(0.21, 0.16, 9, 3, 0.28, 0.31, 0.096)),
         box(-0.66, 0.46, 1.51, 1.49, 0.14, 0.47, 'accent'),
     ], [0, 0, 0.93], 'desktop vintage'),
-    scene('Checkbox and radio', 'the check lifts', [
+    flatScene('Checkbox and radio', 'the check lifts', [
         tray(0, 0, 0, 4.3, 2.42, [
             dot(1.13, 1.21, 0.77, 'body'),
             dot(1.13, 1.21, 0.38, 'detail'),
@@ -95,7 +119,7 @@ export const ui = [
         box(0, 3.88, -1, 2.08, 0.22, 0.38),
         panel(0, 1.08, -1, 1.64, 2.76, 0.2, [dot(1.36, 1.38, 0.09)], 'accent'),
     ], turn('y', -67, -0.82, 1.08, -1), 'welcome steps'),
-    scene('Search results', 'the lens scans the results', [
+    flatScene('Search results', 'the lens scans the results', [
         ...repeat(4, (i) => repeat(4, (j) => tray(i - 1.5, 0, j - 1.5, 0.91, 0.91))),
         ...lens.map((p) => moving(tilt(p, 'x', 90, 0, 0.94, 0))),
     ], [0.72, 0, -0.78], 'find'),
@@ -105,7 +129,7 @@ export const ui = [
         ...[-0.81, 0.81].map((x) => tray(x, 0, 1, 1.35, 1.35, [rect(0.38, 0.39, 0.57, 0.57)], 'face', 0.56)),
     ], [0, -1.1, 0], 'shortcut keyboard'),
     scene('Feature voting', 'the leading score rises', vote, [0, 0.7, 0], 'poll'),
-    icon('Panel', 'the title bar lifts', [
+    flatIcon('Panel', 'the title bar lifts', [
         tray(0, 0, 0, 4.2, 3.22, [
             rect(0.23, 1.22, 1.12, 1.78),
             ...textLines(1.61, 1.36, 2.33, [1, 0.71, 0.82], 0.51, 0.15, 'ink'),
@@ -113,7 +137,7 @@ export const ui = [
         tray(0, 0.18, -1.08, 4.2, 1, [dot(0.49, 0.5, 0.16), dot(1.01, 0.5, 0.16)], 'accent'),
     ], [0, 0.75, 0], 'window'),
     icon('Cursor', 'the pointer clicks', [cursor], [0, -0.27, -0.19], 'mouse'),
-    icon('Toggle', 'the switch slides on', [box(0, 0, 0, 3.8, 0.54, 1.94, 'face', 0.96), drum(-0.91, 0.54, 0, 0.75, 0.22, 'accent')], [1.82, 0, 0], 'switch'),
+    flatIcon('Toggle', 'the switch slides on', [box(0, 0, 0, 3.8, 0.54, 1.94, 'face', 0.96), drum(-0.91, 0.54, 0, 0.75, 0.22, 'accent')], [1.82, 0, 0], 'switch'),
     icon('Home', 'the roof lifts', house, [0, 0.39, 0], 'house'),
     icon('Home question', 'the question badge rises', [
         ...house,
@@ -135,17 +159,20 @@ export const ui = [
         box(0.55, 0.14, 0.22, 0.45, 1.87, 0.44, 'accent'),
         arch(-0.22, 1.92, 0, 1, 0.43, 0.42, 'accent', 0, 151),
     ], turn('x', -17, 0, 0, 0), 'type alphabet'),
-    icon('Gear', 'the teeth turn', cog, spin('y', 0, 0, 0), 'settings cog'),
+    flatIcon('Gear', 'the teeth turn', cog, spin('y', 0, 0, 0), 'settings cog'),
     icon('Desktop computer', 'the cursor travels across the display', [
         ...monitor,
         panel(-0.82, 2, 0.26, 0.59, 0.31, 0.11, [], 'accent'),
         tray(0, 0, 1.34, 2.79, 0.74, grid(0.13, 0.09, 8, 2, 0.25, 0.23, 0.07)),
     ], [1.48, 0.49, 0], 'monitor'),
-    icon('Tablet', 'the stylus glides across the tablet', [
-        tray(0, 0, 0, 3.62, 2.8, [rect(0.22, 0.22, 3.18, 2.36)]),
+    flatIcon('Tablet', 'the stylus glides across the tablet', [
+        tray(0, 0, 0, 3.62, 2.8, [
+            rect(0.22, 0.22, 3.18, 2.36), ...grid(0.4, 0.43, 1, 4, 0.36, 0.36, 0.15, { r: 0.18 }),
+            line([[1.08, 1.92], [1.42, 0.85], [1.81, 1.68], [2.22, 0.65], [2.57, 1.21]], 1.4, 'soft'),
+        ]),
         tilt(box(0, 0.41, 0, 2.68, 0.17, 0.18, 'accent', 0.08), 'y', -34, 0, 0, 0),
     ], [0.54, 0, -0.35], 'ipad pen'),
-    icon('Palette', 'the brush sweeps over the paints', [
+    flatIcon('Palette', 'the brush sweeps over the paints', [
         {
             ...drum(0, 0, 0, 1.83, 0.31),
             decals: {
@@ -159,7 +186,7 @@ export const ui = [
         },
         box(0, 0.39, 0.21, 3.22, 0.18, 0.2, 'accent', 0.1),
     ], turn('y', 38, 0, 0.39, 0.21), 'paint'),
-    icon('Swatch book', 'the colour fan opens', repeat(4, (i) => tilt(tray(0, i * 0.18, 0, 1.14, 3.7, [dot(0.57, 3.19, 0.14), ...grid(0.17, 0.24, 1, 3, 0.8, 0.71, 0.13)], i === 3 ? 'accent' : 'body'), 'y', i * 17, 0, 0, 1.34)), turn('y', 27, 0, 0, 1.34), 'palette'),
+    flatIcon('Swatch book', 'the colour fan opens', repeat(4, (i) => tilt(tray(0, i * 0.18, 0, 1.14, 3.7, [dot(0.57, 3.19, 0.14), ...grid(0.17, 0.24, 1, 3, 0.8, 0.71, 0.13)], i === 3 ? 'accent' : 'body'), 'y', i * 17, 0, 0, 1.34)), turn('y', 27, 0, 0, 1.34), 'palette'),
 ];
 export const charts = [
     growth,
@@ -191,7 +218,7 @@ export const charts = [
         ...repeat(3, (i) => tray(0, i * 0.64, 0, 5, 3, grid(0.29, 0.3, 5, 3, 0.77, 0.67, 0.11))),
         ...bars.map((p) => moving({ ...p, shape: { ...p.shape, at: [p.shape.at[0], 1.46, 0] } })),
     ], [0, 0.54, 0], 'dashboard'),
-    chart('Performance', 'the arrow accelerates along the track', [
+    author('charts', 'scene', 'lying')('Performance', 'the arrow accelerates along the track', [
         tray(0, 0, 0, 6, 2, [slots(0.33, 1.41, 16, 0.34, 0.24)]),
         cut(-1, 0.18, 0, [
             [-1, -0.18],
@@ -207,7 +234,7 @@ export const charts = [
         tray(x, 0, 0, 2.1, 2.5, [rect(0.26, 1.78, 1.58, 0.45)]),
         box(x, 0.18, -0.3, 0.89, x > 0 ? 2.21 : 1.32, 0.89, x > 0 ? 'accent' : 'body'),
     ]), { s: { k: [1, 1.39, 1], pivot: [0, 0.18, 0] } }, 'experiment compare'),
-    mark('Pie', 'the slice separates', chartPie, [0.36, 0, 0.52], 'chart'),
+    author('charts', 'icon', 'lying')('Pie', 'the slice separates', chartPie, [0.36, 0, 0.52], 'chart'),
     mark('Funnel', 'the filtered drop falls', [drum(0, 1, 0, 0.26, 1.33, 'body', 1.49), drum(0, 0.56, 0, 0.26, 0.44), orb(0, 0.24, 0, 0.18, 'accent')], [0, -0.55, 0], 'filter'),
     mark('Gauge', 'the needle sweeps', [
         disc(0, 1.6, 0, 1.59, 0.46, 'body', [tickRing(1.59, 1.59, 1.27, 24, 3, 0.24)]),

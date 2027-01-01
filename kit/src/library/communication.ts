@@ -156,7 +156,7 @@ export const satelliteUplink = defineDrawing({
     box([5.5, SU.h + 2.0, 3.6], [3.1, 0.12, 2.5], { id: 'roof', r: 0.04, role: 'detail' }),
     box([7.3, SU.h + 2.12, 3.85], [0.9, 0.45, 0.8], {
       id: 'ac', r: 0.05, role: 'face',
-      decals: { top: [{ t: 'circle', cx: 0.45, cy: 0.4, r: 0.3, stroke: true }, spokes(0.45, 0.4, 0.06, 0.28, 5)], front: [slots(0.12, 0.1, 6, 0.12, 0.25, 'h')] },
+      decals: { top: [{ t: 'circle', cx: 0.45, cy: 0.4, r: 0.3, stroke: true }, spokes(0.45, 0.4, 0.06, 0.28, 5)], front: [slots(0.12, 0.09, 4, 0.09, 0.66, 'h')] },
     }),
     cyl([6.2, SU.h + 2.12, 4.6], 0.05, 0.45, { id: 'mini-pole', role: 'ink', n: 8 }),
     cyl([6.2, SU.h + 2.57, 4.6], 0.1, 0.18, { id: 'mini-dish', r2: 0.55, n: 32, role: 'face', rot: [{ axis: 'x', deg: 32, pivot: [6.2, SU.h + 2.57, 4.6] }], decals: { top: [{ t: 'circle', cx: 0.55, cy: 0.55, r: 0.32, stroke: 'soft' }, { t: 'circle', cx: 0.55, cy: 0.55, r: 0.08, fill: 'ink' }] } }),

@@ -104,7 +104,11 @@ export const communication = [
     scene('Billboard', 'the sign rotates on its post', [
         tray(0, 0, 0, 2.43, 1.93),
         box(0, 0.18, 0, 0.39, 2.72, 0.41),
-        panel(0, 2.9, 0, 6, 2.88, 0.76, [rect(0.29, 0.29, 5.42, 2.31), slots(0.71, 0.29, 8, 0.65, 2.31, 'v', true)], 'accent'),
+        panel(0, 2.9, 0, 6, 2.88, 0.76, [
+            rect(0.29, 0.29, 5.42, 2.31), rect(0.57, 0.56, 1.93, 1.77, 'detail'),
+            dot(1.94, 1.04, 0.24, 'accent'), line([[0.63, 2.12], [1.25, 1.35], [1.69, 1.91], [2, 1.64], [2.43, 2.12]]),
+            ...textLines(2.89, 0.76, 2.44, [1, 0.76], 0.42, 0.15, 'ink'), rect(2.89, 1.78, 1.41, 0.39, 'accent'),
+        ], 'accent'),
     ], turn('y', 39, 0, 2.9, 0), 'advertising'),
     scene('Translation', 'the translated card comes forward', [
         drum(0, 0, 0, 2.81, 0.25),
@@ -143,7 +147,10 @@ export const communication = [
     icon('Chat', 'the message pops up', bubble(0, 0.57, 0, 'accent'), [0, 0.42, 0], 'message'),
     icon('Phone', 'the screen lifts', [
         panel(0, 0, 0, 1.86, 3.39, 0.49, [rect(0.66, 0.28, 0.54, 0.08, 'ink')]),
-        panel(0, 0.36, 0.26, 1.39, 2.31, 0.16, [], 'accent'),
+        panel(0, 0.36, 0.325, 1.39, 2.31, 0.16, [
+            rect(0.14, 0.25, 0.86, 0.4), rect(0.4, 0.82, 0.86, 0.4, 'detail'),
+            ...textLines(0.16, 1.59, 1.07, [1, 0.71], 0.23, 0.07, 'ink'),
+        ], 'accent'),
     ], [0, 0, 0.28], 'mobile'),
     icon('Bell', 'the bell rings', bell.map(moving), turn('z', 24, 0, 3, 0), 'notification'),
     ...variants('Bell', bell),
@@ -173,7 +180,7 @@ export const peopleDrawings = [
         panel(0, 4.3, 0, 1.78, 0.81, 0.18, textLines(0.23, 0.2, 1.32, [0.97, 0.64]), 'accent'),
     ], [0, 0.76, 0], 'punch attendance'),
     people('Ballot box', 'the ballot drops into the slot', [
-        box(0, 0, 0, 3.78, 2.9, 3.04),
+        panel(0, 0, 0, 3.78, 2.9, 3.04, [rect(0.51, 0.51, 2.76, 1.77), ...textLines(0.89, 1, 2.02, [1, 0.74, 0.9], 0.35)]),
         tray(0, 2.9, 0, 4.09, 3.37, [rect(0.65, 1.47, 2.79, 0.43, 'ink')]),
         panel(0, 3.08, 0, 2.11, 1.94, 0.14, [
             line([

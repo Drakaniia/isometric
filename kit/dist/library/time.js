@@ -115,8 +115,8 @@ export const clockTower = defineDrawing({
             id: 'hall', role: 'face',
             decals: {
                 front: [
-                    ...grid(0.1, 0.28, 5, 1, 0.4, 0.62, 0.3, { fill: 'ink', stroke: true, r: 0.12 }),
-                    ...grid(0.1, 1.2, 5, 1, 0.4, 0.62, 0.3, { fill: 'ink', stroke: true, r: 0.12, skip: (c) => c === 2 }),
+                    ...grid(0.1, 0.28, 5, 1, 0.4, 0.62, 0.25, { fill: 'ink', stroke: true, r: 0.12 }),
+                    ...grid(0.1, 1.2, 5, 1, 0.4, 0.62, 0.25, { fill: 'ink', stroke: true, r: 0.12, skip: (c) => c === 2 }),
                     { t: 'rect', x: 1.3, y: 1.3, w: 0.6, h: 0.9, r: 0.28, fill: 'ink' },
                     { t: 'rect', x: 0, y: 0.98, w: 3.2, h: 0.06, fill: 'detail', stroke: 'soft' },
                 ],

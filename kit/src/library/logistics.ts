@@ -253,7 +253,7 @@ export const containerPort = defineDrawing({
   parts: [
     box([0, 0, 0], [10, WY, QZ], {
       id: 'water', role: 'face',
-      decals: { top: [{ t: 'segs', stroke: 'soft', segs: [0.3, 0.9, 1.5, 2.1].flatMap((v, r) => Array.from({ length: 12 }, (_, k): [number, number, number, number] => [0.3 + k * 0.82 + (r % 2) * 0.4, v, 0.6 + k * 0.82 + (r % 2) * 0.4, v])) }] },
+      decals: { top: [{ t: 'segs', stroke: 'soft', segs: [0.3, 0.9, 1.5, 2.1].flatMap((v, r) => Array.from({ length: 12 }, (_, k): [number, number, number, number] => [0.25 + k * 0.8 + (r % 2) * 0.4, v, 0.55 + k * 0.8 + (r % 2) * 0.4, v])) }] },
     }),
     box([0, 0, QZ], [10, QY, 4.0], {
       id: 'quay', role: 'face',

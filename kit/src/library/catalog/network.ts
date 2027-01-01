@@ -56,12 +56,15 @@ function disks(x: number, z: number, n: number, r = 1) {
   return repeat(n, (i) => drum(x, 0.18 + i * 0.72, z, r, 0.55, i === n - 1 ? 'accent' : 'body'));
 }
 function node(x: number, z: number, role: Role = 'body', y = 0) {
-  return box(x, y, z, 1, 1, 1, role, 0.13);
+  return {
+    ...box(x, y, z, 1, 1, 1, role, 0.13),
+    decals: { front: [rect(0.18, 0.24, 0.64, 0.21, 'ink'), ...repeatDots(2, 0.28, 0.69)] },
+  };
 }
 function chip(y: number) {
   return [
     tray(0, y, 0, 2.6, 2.6, [], 'body', 0.5),
-    box(0, y + 0.5, 0, 1.4, 0.22, 1.4, 'accent', 0.1),
+    tray(0, y + 0.5, 0, 1.4, 1.4, [dot(0.25, 1.15, 0.07), slots(0.34, 0.35, 4, 0.14, 0.72, 'h')], 'accent', 0.22),
     ...[-1, 1].flatMap((s) =>
       repeat(4, (i) => [
         box(s * 1.55, y + 0.18, i * 0.55 - 0.825, 0.5, 0.12, 0.14, 'detail'),
@@ -112,13 +115,14 @@ export const infrastructure = [
     'Satellite',
     'the solar wings turn toward the sun',
     [
-      box(0, 0, 0, 1.6, 1.6, 1.6, 'body', 0.12),
+      panel(0, 0, 0, 1.6, 1.6, 1.6, [rect(0.18, 0.18, 1.24, 1.24, 'detail'), slots(0.4, 0.38, 5, 0.16, 0.8, 'h')]),
       drum(0, 1.6, 0, 0.28, 0.36),
       drum(0, 1.96, 0, 0.18, 0.48, 'accent', 0.93),
       orb(0, 2.7, 0, 0.12, 'ink'),
-      box(0, 0.74, 0, 3, 0.12, 0.12, 'ink'),
+      drum(0, 2.44, 0, 0.045, 0.26, 'detail'),
+      ...[-1, 1].map((s) => box(s * 1.075, 0.74, 0, 0.55, 0.12, 0.12, 'ink')),
       ...[-2.65, 2.65].map((x) =>
-        moving(tray(x, 0.72, 0, 2.6, 1.55, grid(0.1, 0.1, 4, 2, 0.55, 0.63, 0.06, { fill: 'detail' })))
+        moving(tray(x, 0.72, 0, 2.6, 1.55, grid(0.11, 0.115, 4, 2, 0.55, 0.63, 0.06, { fill: 'detail' })))
       ),
     ],
     turn('x', 42, 0, 0.8, 0),
@@ -129,7 +133,13 @@ export const infrastructure = [
     'the aerials tilt back',
     [
       tray(0, 0, 0, 4.2, 2.7, [], 'detail'),
-      panel(0, 0.18, 0, 4, 0.65, 2.6, [...repeatDots(5, 0.36, 0.32), slots(2.45, 0.18, 8, 0.15, 0.28)]),
+      {
+        ...box(0, 0.18, 0, 4, 0.65, 2.6, 'body', 0.12),
+        decals: {
+          front: [...repeatDots(5, 0.36, 0.32), slots(2.45, 0.18, 8, 0.15, 0.28)],
+          top: [slots(0.46, 0.67, 7, 0.16, 1.46), ...[0.37, 0.65, 0.93].map(r => line(arc(2.76, 1.94, r, 224, 316))), dot(2.76, 1.94, 0.08)],
+        },
+      },
       ...repeat(4, (i) => moving(drum(i * 1.06 - 1.59, 0.83, -1, 0.095, 2.4, i === 3 ? 'accent' : 'body', 0.056))),
     ],
     turn('x', -24, 0, 0.83, -1),
@@ -160,7 +170,7 @@ export const infrastructure = [
     [4, 0, 0],
     'queue message broker'
   ),
-  data(
+  author('data', 'scene', 'lying')(
     'Chip package',
     'the die lifts from its socket',
     [
@@ -171,7 +181,7 @@ export const infrastructure = [
     [0, 0.68, 0],
     'cpu processor exploded'
   ),
-  data(
+  author('data', 'scene', 'lying')(
     'Silicon wafer',
     'the selected die lifts off the wafer',
     [
@@ -275,11 +285,14 @@ export const infrastructure = [
   small(
     'Queue',
     'the next item leaves the queue',
-    repeat(4, (i) => panel(i * 0.65, 0, 0, 0.32, 1.83, 1.9, [], i === 3 ? 'accent' : 'body')),
+    repeat(4, (i) => ({
+      ...box(i * 0.65, 0, 0, 0.32, 1.83, 1.9, i === 3 ? 'accent' : 'body'),
+      decals: { right: [rect(0.24, 0.26, 0.35, 0.34), ...textLines(0.24, 0.85, 1.42, [1, 0.72, 0.88], 0.26, 0.08, 'ink')] },
+    })),
     [0.72, 0, 0],
     'buffer jobs'
   ),
-  small('Chip', 'the processor lifts', chip(0), [0, 0.42, 0], 'cpu silicon'),
+  author('data', 'icon', 'lying')('Chip', 'the processor lifts', chip(0), [0, 0.42, 0], 'cpu silicon'),
 ];
 
 function repeatDots(n: number, x: number, y: number): Decal[] {
@@ -322,14 +335,26 @@ export function spark(x: number, y: number, z: number, r: number, role: Role = '
   );
 }
 const globe = [
-  drum(0, 0, 0, 0.94, 0.29, 'detail'),
-  orb(0, 1.98, 0, 1.37),
-  arch(0, 1.98, -0.08, 1.91, 0.1, 0.16, 'accent', -64, 244),
+  drum(0, 0, 0, 0.94, 0.22, 'detail'),
+  drum(0, 0.22, 0, 0.67, 0.13),
+  drum(0, 0.35, 0, 0.15, 0.58),
+  ...[
+    disc(0, 2.44, -0.22, 1.45, 0.44, 'body', [
+      ...[-0.55, 0, 0.55].map(k => line(arc(0, 0, 1.44, -90, 90).map(([x, y]) => [1.45 + k * x, 1.45 + y]))),
+      ...[-0.72, 0, 0.72].map(y => {
+        const dx = Math.sqrt(1.44 ** 2 - y ** 2);
+        return line([[1.45 - dx, 1.45 + y], [1.45 + dx, 1.45 + y]]);
+      }),
+    ]),
+    arch(0, 2.44, -0.09, 1.74, 0.12, 0.18, 'accent', 90, 270),
+    ...[0.7, 3.89].map(y => drum(0, y, 0, 0.085, 0.29, 'detail')),
+  ].map(p => tilt(p, 'y', 28, 0, 2.44, 0)),
 ];
 const plug = [
-  panel(0, 0, 0, 1.6, 1.4, 1.4, [], 'face', 0.28),
-  ...[-0.38, 0.38].map((x) => disc(x, 0.7, 1.4, 0.1, 0.88, 'accent')),
-  disc(0, 0.7, -0.72, 0.26, 0.72, 'ink'),
+  panel(0, 0, 0, 1.6, 1.4, 1.4, [rect(0.13, 0.14, 1.34, 1.12, 'body', 0.23)], 'face', 0.28),
+  ...[-0.38, 0.38].map((x) => disc(x, 0.7, 0.7, 0.12, 0.96, 'accent')),
+  disc(0, 0.7, -1.14, 0.32, 0.44, 'detail'),
+  disc(0, 0.7, -1.64, 0.18, 0.5, 'ink'),
 ];
 const cubes = repeat(4, (i) =>
   node((i % 2) * 1.6 - 0.8, Math.floor(i / 2) * 1.6 - 0.8, i === 3 ? 'accent' : 'body', 0.18)
@@ -417,7 +442,7 @@ export const web = [
     'the orbital relay circles the globe',
     [
       ...globe,
-      ...repeat(3, (i) => moving(orb(Math.cos(i * 2.1) * 2, 1.98, Math.sin(i * 2.1) * 2, 0.21, 'accent'))),
+      ...repeat(3, (i) => moving(orb(Math.cos(i * 2.1) * 2.25, 2.44, Math.sin(i * 2.1) * 2.25, 0.21, 'accent'))),
     ],
     spin('y', 0, 1.98, 0),
     'world cdn'
@@ -451,7 +476,7 @@ export const web = [
     'the plug seats in the port',
     [
       panel(0, -0.24, 0, 2.75, 2, 2, [rect(0.41, 0.33, 1.93, 1.4, 'ink')]),
-      ...plug.map((p) => moving({ ...p, rot: [{ axis: 'y' as const, deg: 180, pivot: [0, 0, 1.88] as Vec3 }] })),
+      ...plug.map((p) => moving({ ...p, rot: [{ axis: 'y' as const, deg: 180, pivot: [0, 0, 1.65] as Vec3 }] })),
     ],
     [0, 0, -0.64],
     'plug connector'
@@ -463,12 +488,12 @@ export const web = [
       node(-1.44, 0),
       node(1.44, 0),
       arch(0, 0.48, 0.5, 1.51, 0.16, 0.27, 'ink', 180, 360),
-      orb(-1.43, 0.48, 1.09, 0.24, 'accent'),
+      orb(-1.43, 0.48, 0.81, 0.24, 'accent'),
     ],
     turn('z', 180, 0, 0.48, 0.67),
     'connection wire'
   ),
-  code(
+  author('code', 'scene', 'lying')(
     'Gradual rollout',
     'the release slider advances',
     [
@@ -478,7 +503,7 @@ export const web = [
     [3.55, 0, 0],
     'deployment slider'
   ),
-  glyph(
+  author('code', 'icon', 'lying')(
     'Code',
     'the slash lifts between brackets',
     [
@@ -525,7 +550,7 @@ export const web = [
     [-0.84, 0, 0],
     'website'
   ),
-  glyph('Globe', 'the meridian turns', globe, turn('y', 70, 0, 1.98, 0), 'world earth'),
+  glyph('Globe', 'the globe turns', globe.map((p, i) => i >= 3 ? moving(p) : p), turn('y', -36, 0, 2.44, 0), 'world earth'),
   glyph(
     'Puzzle',
     'the piece twists into place',
@@ -560,7 +585,7 @@ export const web = [
     [
       drum(0, 0, 0, 1.3, 1.62, 'body', 0.48),
       drum(0, 1.62, 0, 0.48, 0.91),
-      drum(0, 2.53, 0, 0.62, 0.19, 'detail'),
+      { ...drum(0, 2.53, 0, 0.62, 0.19, 'detail'), decals: { top: [dot(0.62, 0.62, 0.39)] } },
       orb(0, 2.94, 0, 0.26, 'accent'),
     ],
     [0.2, 0.54, 0],

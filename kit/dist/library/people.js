@@ -406,7 +406,7 @@ export const keynoteStage = defineDrawing({
     description: 'A conference stage with a wide LED screen showing a raised bar chart and a donut, a lighting truss with three spot lamps, steps and two floor wedge monitors. A speaker in a tie stands behind a lectern with a gooseneck microphone, one hand resting on it and the other gesturing, in an accent spotlight pool under a light beam. Six audience members sit on chairs in two rows with their backs to us; three raise their hands. The slide bars grow, the speaker gestures and the audience cheers.',
     createdAt: CREATED,
     parts: [
-        floor(KS.w, KS.d, { top: [{ t: 'rect', x: 0.2, y: 4.9, w: KS.w - 0.4, h: KS.d - 5.1, r: 0.12, stroke: 'soft' }, slots(1.0, 5.3, 9, 1.2, 0.0, 'h')] }),
+        floor(KS.w, KS.d, { top: [{ t: 'rect', x: 0.2, y: 4.9, w: KS.w - 0.4, h: KS.d - 5.1, r: 0.12, stroke: 'soft' }, slots(0.65, 5.3, 4, 1.35, 0.32, 'h'), slots(KS.w - 0.97, 5.3, 4, 1.35, 0.32, 'h')] }),
         // Stage with steps.
         box([0.6, FL, 0.3], [10.2, KS.stage, 4.4], { id: 'stage', r: 0.06, axis: 'y', role: 'face', decals: { front: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ t: 'rect', x: 0.2 + i * 1.25, y: 0.15, w: 1.0, h: 0.7, r: 0.05, stroke: 'soft' })), top: [{ t: 'rect', x: 0.2, y: 0.2, w: 9.8, h: 4.0, r: 0.08, stroke: 'soft' }] } }),
         box([10.8, FL, 3.2], [0.5, 0.5, 1.2], { id: 'step0', role: 'detail' }),

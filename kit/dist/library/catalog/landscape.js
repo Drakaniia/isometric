@@ -1,26 +1,25 @@
-import { author, block as box, panel, tray, drum, disc, orb, cut, arch, moving, repeat, turn, link, dot, rect, line, slots, } from './parts.js';
+import { author, block as box, panel, tray, drum, disc, orb, cut, arch, moving, repeat, turn, link, dot, rect, line, slots, grid, } from './parts.js';
 import { roof, posts } from './construction.js';
 import { chassis, cab } from './vehicles.js';
 const farm = author('farm'), holiday = author('christmas');
 const barn = [
-    panel(0, 0, 0, 4, 2.4, 4.42, [
-        rect(1, 0.61, 2, 1.79),
-        line([
-            [1, 0.61],
-            [3, 2.4],
-        ]),
-        line([
-            [3, 0.61],
-            [1, 2.4],
-        ]),
-    ]),
+    {
+        ...box(0, 0, 0, 4, 2.4, 4.42),
+        decals: {
+            front: [slots(0.19, 0.13, 15, 0.26, 2.11), rect(1, 0.61, 2, 1.79, 'ink')],
+            right: [slots(0.19, 0.14, 16, 0.27, 2.12), ...grid(0.48, 0.56, 3, 1, 0.9, 0.84, 0.38, { stroke: true })],
+        },
+    },
     cut(0, 2.4, -2.2, [
         [-2, 0],
         [0, 1.49],
         [2, 0],
     ], 4.4),
 ];
-const tank = (x, z) => [drum(x, 0, z, 1, 3.1), drum(x, 3.1, z, 1.1, 0.84, 'accent', 0.14)];
+const tank = (x, z) => [
+    ...repeat(4, i => drum(x, i * 0.775, z, 1, 0.775, i === 0 ? 'detail' : 'body')),
+    drum(x, 3.1, z, 1.1, 0.84, 'accent', 0.14),
+];
 const pine = (x, z) => [
     drum(x, 0, z, 0.3, 1.36),
     ...repeat(3, (i) => drum(x, 1 + i * 0.88, z, 1.68 - 0.31 * i, 1.71, 'body', 0.07)),
@@ -54,8 +53,9 @@ export const landscape = [
     farm('Barn', 'the barn door slides open', [
         ...barn,
         roof(0, 2.57, -2.42, 4.62, 4.84, 1.73),
-        panel(-0.52, 0, 2.28, 0.93, 1.78, 0.13),
-        panel(0.52, 0, 2.28, 0.93, 1.78, 0.13, [], 'accent'),
+        ...[-0.5, 0.5].map(x => panel(x, 0, 2.28, 0.99, 1.78, 0.14, [
+            line([[0.1, 0.13], [0.89, 1.65]]), line([[0.89, 0.13], [0.1, 1.65]]),
+        ], x < 0 ? 'face' : 'accent', 0.03)),
         box(0, 3.79, 0, 0.77, 0.94, 0.88),
         roof(0, 4.79, -0.54, 1.11, 1.08, 0.44),
     ], [0.96, 0, 0], 'stable'),
@@ -70,7 +70,9 @@ export const landscape = [
         link(-1, 0, 1.23, 1, 3.7, 0.16),
         link(1, 0, 1.23, -1, 3.7, 0.16),
         drum(0, 3.76, 0, 2, 0.24),
-        drum(0, 4, 0, 1.7, 1.97),
+        drum(0, 4, 0, 1.7, 0.31, 'detail'),
+        drum(0, 4.31, 0, 1.7, 1.35),
+        drum(0, 5.66, 0, 1.7, 0.31, 'detail'),
         drum(0, 5.97, 0, 1.74, 0.58, 'accent', 0.19),
     ], [0, 0.51, 0], 'tank'),
     farm('Greenhouse', 'the roof vents open', [
@@ -84,7 +86,10 @@ export const landscape = [
         ...posts(1.79, 0.81, 5),
         ...repeat(4, (i) => [
             tray(0, 0.15 + 1.24 * i, 0, 3.32, 1.43, [], 'detail'),
-            ...repeat(4, (j) => drum(j * 0.77 - 1.16, 0.33 + 1.24 * i, 0, 0.21, 0.52, 'accent', 0.38)),
+            ...repeat(4, (j) => [
+                drum(j * 0.77 - 1.16, 0.33 + 1.24 * i, 0, 0.21, 0.42, 'accent', 0.36),
+                ...[-1, 1].map(s => link(j * 0.77 - 1.16, 0.75 + 1.24 * i, 0, j * 0.77 - 1.16 + s * 0.21, 1.07 + 1.24 * i, 0.13)),
+            ]),
         ].map((p) => (i === 2 ? moving(p) : p))),
     ], [0, 0, 1.3], 'hydroponics'),
     farm('Centre pivot', 'the irrigation arm sweeps the field', [
@@ -97,7 +102,13 @@ export const landscape = [
         tray(0, 0, 0, 3.28, 3.26),
         ...repeat(3, (i) => panel(0, 0.18 + 0.89 * i, 0, 2.74, 0.89, 2.6, [rect(0.78, 0.34, 1.18, 0.2, 'ink')])),
         tray(0, 2.85, 0, 3.04, 3.11),
-        ...repeat(3, (i) => orb(i * 1.35 - 1.34, 3.42 + i * 0.38, 0.49, 0.21, 'accent')),
+        ...repeat(3, (i) => {
+            const x = i * 1.35 - 1.34, y = 3.42 + i * 0.38;
+            return [
+                disc(x, y, 0.36, 0.24, 0.26, 'accent', [line([[0.24, 0.03], [0.24, 0.45]], 1.6)]),
+                ...[-0.13, 0.13].map(dx => disc(x + dx, y + 0.24, 0.46, 0.13, 0.07, 'glass')),
+            ].map(moving);
+        }),
     ], [0.74, 0.37, -0.39], 'honey'),
     farm('Chicken coop', 'the hatch slides up', [
         ...posts(1.51, 1.26, 1.3),
@@ -123,9 +134,13 @@ export const landscape = [
     ].map(moving), turn('z', 15, 0, 0, 0), 'aircraft jet'),
     holiday('Christmas tree', 'the tree topper bobs', [...pine(0, 0), ...present(-1.21, 0, 1.55), ...present(0.47, 0, 1.68), ...present(1.64, 0, 0.63)].map((p, i) => (i === 4 ? moving(p) : p)), [0, 0.48, 0], 'gifts'),
     holiday('Fireplace', 'the flames flicker', [
-        panel(0, 0, 0, 4.77, 3.43, 1.81, [rect(0.8, 0.05, 3.17, 2.35, 'ink', 0.45)]),
+        panel(0, 0, 0, 4.77, 3.43, 1.81, [rect(0.8, 1, 3.17, 2.43, 'ink', 0.45), ...grid(0.31, 0.29, 5, 1, 0.73, 0.46, 0.12)]),
         tray(0, 3.43, 0, 5.34, 2.17),
-        ...repeat(3, (i) => drum(i * 0.67 - 0.67, 0, 1.24, 0.34, i === 1 ? 1.84 : 1, 'accent', 0.01)),
+        tray(0, 0, 1.4, 4.69, 0.99, [], 'detail'),
+        ...repeat(3, (i) => cut(i * 0.71 - 0.71, 0.18, 1.07, [
+            [-0.34, 0.41], [-0.06, i === 1 ? 1.78 : 1.16], [0.12, 0.64], [0.27, 0.83],
+            [0.34, 0.39], [0.2, 0.09], [0, 0], [-0.21, 0.08],
+        ], 0.21, 'accent')),
         disc(0, 4.3, 0, 0.78, 0.46, 'body', [dot(0.78, 0.78, 0.43, 'face')]),
     ], [0, 0.33, 0], 'fire mantel'),
     holiday('Sleigh', 'the runners glide', [

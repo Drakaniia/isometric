@@ -18,6 +18,7 @@ import {
   dot,
   rect,
   poly,
+  line,
   grid,
   slots,
   textLines,
@@ -103,13 +104,19 @@ const drone = [
     return [
       tilt(box(x / 2, 0.62, z / 2, 2, 0.16, 0.16, 'detail'), 'y', x === z ? -45 : 45, x / 2, 0.62, z / 2),
       drum(x, 0.45, z, 0.27, 0.58),
-      drum(x, 1.03, z, 0.81, 0.09, 'accent'),
+      {
+          ...drum(x, 1.03, z, 0.81, 0.09, 'accent'),
+          decals: { top: [line([[0.29, 0.49], [1.33, 1.13]], 1.6), dot(0.81, 0.81, 0.16, 'face')] },
+        },
     ];
   }),
 ];
 const vacuum = [
   drum(0, 0, 0, 1.25, 0.46),
-  drum(0, 0.46, 0, 1.18, 0.14, 'face'),
+  {
+    ...drum(0, 0.46, 0, 1.18, 0.14, 'face'),
+    decals: { top: [dot(1.92, 1.19, 0.12), slots(0.46, 0.74, 3, 0.11, 0.86)] },
+  },
   drum(0, 0.6, 0, 0.42, 0.21, 'accent'),
 ];
 const botWheels = repeat(3, (i) =>
@@ -284,13 +291,13 @@ export const intelligence = [
     [
       drum(0, 0, 0, 1.18, 2.5),
       drum(0, 2.5, 0, 1.17, 0.16, 'accent'),
-      moving(drum(0, 2.66, 0, 1.17, 0.16)),
+      moving({ ...drum(0, 2.66, 0, 1.17, 0.16), decals: { top: [dot(1.17, 1.17, 0.28, 'detail'), line([[0.41, 1.17], [0.71, 1.17]]), line([[1.63, 1.17], [1.93, 1.17]]), line([[1.78, 1.02], [1.78, 1.32]])] } }),
       ...repeat(3, (i) => orb(0, 0.75 + i * 0.36, 1.17, 0.06, 'ink')),
     ],
     [0, 0.18, 0],
     'sound voice'
   ),
-  icon('Drone', 'the quadcopter banks', drone.map(moving), turn('z', 14, 0, 0.5, 0), 'flight uav'),
+  author('ai', 'icon', 'lying')('Drone', 'the quadcopter banks', drone.map(moving), turn('z', 14, 0, 0.5, 0), 'flight uav'),
   icon(
     'Robotic arm',
     'the gripper swings',
@@ -335,8 +342,8 @@ export const intelligence = [
     'the parcel lifts off the carrier',
     [
       ...botWheels,
-      panel(0, 0.69, 0, 3.15, 1.34, 1.8, [dot(0.45, 0.62, 0.13), dot(2.7, 0.62, 0.13)]),
-      box(0, 2.03, 0, 1.38, 0.81, 1.2, 'accent', 0.06),
+      panel(0, 0.69, 0, 3.15, 1.34, 1.8, [dot(0.45, 0.62, 0.13), dot(2.7, 0.62, 0.13), slots(1, 0.46, 7, 0.18, 0.38)]),
+      panel(0, 2.03, 0, 1.38, 0.81, 1.2, [rect(0.19, 0.2, 0.71, 0.38), slots(0.29, 0.27, 5, 0.1, 0.23)], 'accent', 0.06),
       box(-1.36, 2.03, 0, 0.13, 1.24, 0.14),
     ],
     [0, 0.62, 0],
@@ -345,7 +352,7 @@ export const intelligence = [
   scene(
     'Robot vacuum',
     'the cleaner leaves its dock',
-    [panel(-2, 0, 0, 1, 0.99, 2), ...vacuum.map(moving)],
+    [panel(-2, 0, 0, 1, 0.99, 2, [rect(0.16, 0.22, 0.68, 0.21, 'ink'), dot(0.5, 0.67, 0.07)]), ...vacuum.map(moving)],
     [1.73, 0, 0],
     'roomba cleaning'
   ),
@@ -353,8 +360,8 @@ export const intelligence = [
     'Robot dog',
     'the head looks up',
     [
-      box(0, 1.46, 0, 2.85, 0.85, 1.24, 'body', 0.28),
-      moving(panel(1.64, 1.94, 0, 1, 0.87, 1.1, [dot(0.72, 0.42, 0.13)], 'accent')),
+      panel(0, 1.46, 0, 2.85, 0.85, 1.24, [slots(0.87, 0.21, 7, 0.18, 0.4)], 'body', 0.28),
+      moving({ ...panel(1.64, 1.94, 0, 1, 0.87, 1.1, [], 'accent'), decals: { front: [dot(0.72, 0.42, 0.13)], right: [rect(0.12, 0.21, 0.86, 0.44, 'ink'), dot(0.34, 0.43, 0.09, 'face'), dot(0.76, 0.43, 0.09, 'face')] } }),
       ...repeat(4, (i) => {
         const x = i % 2 ? 1 : -1,
           z = i < 2 ? -0.61 : 0.61;
@@ -484,7 +491,7 @@ export const intelligence = [
     [0.8, 0, 0],
     'transformer'
   ),
-  scene(
+  author('ai', 'scene', 'lying')(
     'Redaction',
     'the privacy bar covers the line',
     [

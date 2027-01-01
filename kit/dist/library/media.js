@@ -216,7 +216,7 @@ const consoleTop = () => {
 const rackUnits = () => {
     const out = [];
     for (let k = 0; k < 7; k++) {
-        const v = 0.2 + k * 0.45;
+        const v = 0.12 + k * 0.43;
         out.push({ t: 'rect', x: 0.1, y: v, w: 1.2, h: 0.38, r: 0.03, fill: k % 2 ? 'face' : 'detail', stroke: true });
         out.push({ t: 'circle', cx: 0.28, cy: v + 0.19, r: 0.07, fill: 'ink' });
         out.push({ t: 'circle', cx: 0.52, cy: v + 0.19, r: 0.07, fill: 'ink' });

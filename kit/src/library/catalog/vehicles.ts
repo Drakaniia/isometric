@@ -25,7 +25,7 @@ import {
   textLines,
   tickRing,
 } from './parts.js';
-import type { Decal, Role } from './parts.js';
+import type { Decal, Part, Role } from './parts.js';
 
 export const tire = (x: number, z: number, r = 0.47) =>
   disc(x, r, z, r, 0.28, 'ink', [dot(r, r, r * 0.58, 'face'), dot(r, r, r * 0.19, 'detail')]);
@@ -37,16 +37,36 @@ export function chassis(length: number) {
     ...axle(length / 2 - 1.04),
   ];
 }
-export const cab = (x: number, role: Role = 'body') => [
-  panel(x, 0.98, 0, 1.84, 1.82, 2.03, [rect(0.2, 0.15, 1.42, 0.86, 'ink'), rect(0.31, 1.19, 0.38, 0.1)], role),
-  box(x + 0.93, 1.77, 0, 0.09, 0.86, 1.78, 'ink'),
-  box(x + 0.98, 1.02, 0, 0.2, 0.4, 1.89, 'face'),
-  ...[-0.73, 0.73].map((z) => box(x + 1.1, 1.17, z, 0.09, 0.19, 0.29, 'accent')),
+export const cab = (x: number, role: Role = 'body'): Part[] => [
+  {
+    ...panel(x, 0.98, 0, 1.84, 1.82, 2.03, [], role),
+    decals: {
+      front: [
+        rect(0.16, 0.12, 1.52, 1.57, role, 0.1), rect(0.27, 0.22, 1.3, 0.76, 'ink'),
+        line([[1.24, 0.33], [0.88, 0.85]], 0.8, 'soft'), rect(0.31, 1.19, 0.36, 0.1, 'detail'),
+      ],
+      right: [
+        rect(0.12, 0.16, 1.79, 0.86, 'ink'), line([[0.39, 0.84], [0.76, 0.34]], 0.85, 'soft'),
+        rect(0.57, 1.18, 0.89, 0.45, 'detail'), slots(0.66, 1.29, 3, 0.11, 0.71, 'h', true),
+        ...[0.15, 1.56].map(u => rect(u, 1.22, 0.32, 0.23, 'face')),
+      ],
+    },
+  },
+  box(x + 0.98, 0.98, 0, 0.14, 0.16, 1.98, 'detail'),
 ];
 export function truck(length = 6, role: Role = 'body') {
   return [...chassis(length), ...cab(length / 2 - 0.94, role)];
 }
-export const freight = (length: number) => box(-1, 0.98, 0, length - 2, 2.28, 2.22, 'body', 0.09);
+export const freight = (length: number): Part => ({
+  ...box(-1, 0.98, 0, length - 2, 2.28, 2.22, 'body', 0.09),
+  decals: {
+    front: [
+      rect(0.16, 0.17, length - 2.32, 1.94, 'face'),
+      slots(0.35, 0.32, (length - 3) * 3 + 1, 1 / 3, 1.64),
+      rect(length - 3.65, 1.23, 1.2, 0.54), ...textLines(length - 3.51, 1.38, 0.91, [1, 0.6], 0.16, 0.06),
+    ],
+  },
+});
 export const kiosk = (x: number) => [
   panel(x, 0.98, 0, 4, 2.74, 2.28, [rect(0.33, 0.43, 3.34, 1.44, 'ink'), ...repeatSigns()]),
   box(x, 1.76, 1.34, 3.51, 0.11, 0.41, 'face'),
@@ -104,22 +124,24 @@ export const lift = [
 ];
 const roads = [
   tray(0, 0, 0, 6.24, 3.85, [
-    line(
-      [
-        [0.5, 0.82],
-        [2.32, 0.82],
-        [2.32, 2.95],
-        [5.23, 2.95],
-      ],
-      1.7
-    ),
+    ...[0.18, 2.51, 4.31].flatMap((x, i) => [
+      rect(x, 0.16, i === 0 ? 1.96 : 1.56, 0.51, 'detail'),
+      rect(x, 1.03, i === 0 ? 1.96 : 1.56, 1.72, 'detail'),
+      rect(x, 3.14, i === 0 ? 1.96 : 1.56, 0.55, 'detail'),
+    ]),
+    line([[0.56, 0.825], [2.32, 0.825], [2.32, 2.945], [5.23, 2.945]], 1.7),
+    dot(0.56, 0.825, 0.12, 'face'), dot(5.23, 2.945, 0.12, 'face'),
   ]),
 ];
-export function pin(x: number, z: number, role: Role = 'accent', y = 0.18) {
+export function pin(x: number, z: number, role: Role = 'accent', y = 0.18): Part[] {
+  // Keep the pin pointing at the same spot when a flat map stands upright.
+  const marker = (r: number, base: number): Part => ({
+    ...cut(x, base, z - 0.13, [[0, 0], ...arc(0, 1.92 * r, r, 211.4, -31.4)], 0.26, role),
+    decals: { front: [dot(r, r, 0.42 * r, 'face')] },
+  });
   return [
-    drum(x, y, z, 0.02, 0.8, role, 0.5),
-    orb(x, y + 0.94, z, 0.44, role),
-    disc(x, y + 0.92, z + 0.46, 0.18, 0.08, 'face'),
+    { ...marker(0.49, y), only: 'lying' },
+    { ...tilt(marker(0.34, y + 0.13), 'x', -90, x, y + 0.13, z), only: 'standing' },
   ];
 }
 const charging = [
@@ -137,11 +159,11 @@ const charging = [
   arch(1.46, 1.27, 0, 0.81, 0.13, 0.19, 'ink', 180, 360),
   box(2.23, 1.27, 0.08, 0.24, 0.81, 0.29, 'accent'),
 ];
-const route = [...roads, ...pin(-2.56, -1.1, 'body'), ...pin(2.11, 1.02)];
+const route = [...roads, ...pin(-2.56, -1.1, 'body'), ...pin(2.11, 1.02).map(moving)];
 const compass = [
   { ...drum(0, 0, 0, 2, 0.51), decals: { top: [tickRing(2, 2, 1.81, 40, 5, 0.24), dot(2, 2, 0.19, 'ink')] } },
 ];
-const windowRow = grid(0.28, 0.24, 7, 1, 0.78, 0.76, 0.14, { fill: 'ink' });
+const windowRow = grid(0.22, 0.24, 6, 1, 0.76, 0.76, 0.14, { fill: 'ink' });
 export const logistics = [
   scene(
     'Semi truck',
@@ -153,7 +175,13 @@ export const logistics = [
   scene(
     'Forklift',
     'the forks lift the parcel',
-    [...lift, moving(box(2.88, 0.34, 0, 1.64, 1.41, 1.83, 'body', 0.06))],
+    [
+      ...lift,
+      panel(0.2, 0.98, 0, 0.91, 0.45, 1.11, [rect(0.16, 0.15, 0.59, 0.15, 'detail')]),
+      box(-0.18, 1.43, 0, 0.19, 0.91, 1.08, 'ink', 0.06),
+      moving(panel(2.88, 0.34, 0, 1.64, 1.41, 1.83, [rect(0.19, 0.65, 0.8, 0.48), slots(0.3, 0.74, 6, 0.1, 0.27)])),
+      moving(box(2.88, 1.75, 0, 0.38, 0.04, 1.83, 'detail')),
+    ],
     [0, 1.65, 0],
     'pallet'
   ),
@@ -161,38 +189,20 @@ export const logistics = [
     'Airplane',
     'the plane banks to turn',
     [
-      tilt(drum(-3, 0, 0, 0.55, 6), 'z', -90, -3, 0, 0),
-      tilt(drum(3, 0, 0, 0.55, 1.17, 'body', 0.05), 'z', -90, 3, 0, 0),
-      cut(
-        0,
-        -0.14,
-        0,
-        [
-          [-1, 0],
-          [-2.35, -4],
-          [-1.65, -4],
-          [1.05, 0],
-          [-1.65, 4],
-          [-2.35, 4],
-        ],
-        0.2,
-        'face',
-        'y'
-      ),
-      cut(
-        -3,
-        0.28,
-        -0.08,
-        [
-          [0, 0],
-          [-0.48, 1.59],
-          [0, 1.59],
-          [1.46, 0],
-        ],
-        0.16,
-        'accent'
-      ),
-      ...repeat(10, (i) => disc(i * 0.46 - 2, 0.12, 0.51, 0.09, 0.06, 'ink')),
+      tilt(drum(-2.76, 0, 0, 0.55, 5.76), 'z', -90, -2.76, 0, 0),
+      tilt(drum(-3.91, 0.01, 0, 0.13, 1.15, 'body', 0.55), 'z', -90, -3.91, 0.01, 0),
+      tilt(drum(3, 0, 0, 0.55, 0.57, 'body', 0.39), 'z', -90, 3, 0, 0),
+      tilt(drum(3.57, 0, 0, 0.39, 0.35, 'body', 0.14), 'z', -90, 3.57, 0, 0),
+      ...[-1, 1].flatMap(s => [
+        cut(0, -0.14, 0, [[-1, s * 0.53], [-2.35, s * 4], [-1.65, s * 4], [0.86, s * 0.53]], 0.16, 'face', 'y'),
+        cut(-3, 0.06, 0, [[-0.49, s * 0.23], [-0.92, s * 1.53], [-0.46, s * 1.53], [0.61, s * 0.48]], 0.12, 'face', 'y'),
+        { ...tilt(drum(-1.1, -0.47, s * 1.74, 0.32, 1.42), 'z', -90, -1.1, -0.47, s * 1.74), bias: -6 },
+        { ...tilt(disc(0.32, -0.47, s * 1.74, 0.32, 0.1, 'accent', [dot(0.32, 0.32, 0.23)]), 'y', 90, 0.32, -0.47, s * 1.74), bias: -6 },
+      ]),
+      cut(-3, 0.3, -0.08, [[-0.33, 0], [-0.77, 1.55], [-0.29, 1.55], [0.97, 0]], 0.16, 'accent'),
+      // Windows sit on the curved skin, in front of the long fuselage.
+      ...repeat(10, (i) => ({ ...disc(i * 0.46 - 2, 0.19, 0.51, 0.084, 0.06, 'ink'), bias: 6 })),
+      panel(2.71, 0.04, 0.52, 0.46, 0.24, 0.045, [], 'ink', 0.06),
     ].map(moving),
     turn('x', 21, 0, 0, 0),
     'plane flight'
@@ -202,9 +212,9 @@ export const logistics = [
     'the bus rolls forward',
     [
       ...chassis(7.5),
-      panel(0, 0.98, 0, 7.46, 2.05, 2.12, [...windowRow, rect(5.77, 1.14, 0.94, 0.82, 'detail')], 'accent'),
+      panel(0, 0.98, 0, 7.46, 2.05, 2.12, [...windowRow, rect(5.69, 0.19, 1.45, 1.86, 'detail'), ...grid(5.82, 0.32, 2, 1, 0.54, 1.08, 0.11, { fill: 'ink' }), rect(0.2, 1.22, 5.27, 0.12, 'ink')], 'accent'),
       box(3.74, 1.82, 0, 0.08, 1, 1.91, 'ink'),
-      box(4.11, 0.96, 0, 0.71, 0.76, 2.08),
+      { ...box(4.085, 0.96, 0, 0.71, 0.76, 2.08, 'accent'), decals: { right: [rect(0.53, 0.12, 1.02, 0.44, 'ink'), dot(0.27, 0.32, 0.14, 'face'), dot(1.81, 0.32, 0.14, 'face')] } },
     ].map(moving),
     [1.35, 0, 0],
     'transport'
@@ -274,9 +284,11 @@ export const logistics = [
     'a parcel travels up the ramp',
     [
       ...chassis(5),
-      ...[-1.47, 1.58].map((x) => box(x, 0.98, 0, 0.24, x < 0 ? 0.58 : 1.69, 1.53)),
-      tilt(tray(0, 1.98, 0, 6.86, 1.86, [slots(0.26, 0.13, 22, 0.3, 1.6)]), 'z', 20, 0, 1.98, 0),
-      moving(tilt(box(-1.91, 1.49, 0, 1.13, 0.88, 1.24, 'accent'), 'z', 20, -1.91, 1.49, 0)),
+      // Uprights meet the back rail, clear of the moving parcel.
+      ...[-1.47, 1.58].map(x => box(x, 0.98, -0.77, 0.28, 0.95 + x * Math.tan(Math.PI / 9), 0.27)),
+      // Keep the sloping belt behind its parcel even where their bounds overlap.
+      { ...tilt(tray(0, 1.98, 0, 6.86, 1.86, [slots(0.26, 0.13, 22, 0.3, 1.6)]), 'z', 20, 0, 1.98, 0), bias: 2 },
+      moving({ ...tilt(panel(-2.03, 2.16, 0, 1.13, 0.88, 1.24, [rect(0.15, 0.27, 0.58, 0.4)], 'accent'), 'z', 20, 0, 1.98, 0), bias: 10 }),
     ],
     [3.81, 1.39, 0],
     'airport luggage'
@@ -392,7 +404,7 @@ export const logistics = [
     turn('z', 17, 0, 0.47, 0),
     'dolly'
   ),
-  scene('Route planning', 'the destination pin lifts', route, [0, 0.61, 0], 'maps directions'),
+  author('logistics', 'scene', 'lying')('Route planning', 'the destination pin lifts', route, [0, 0.61, 0], 'maps directions'),
   scene(
     'Dispatch desk',
     'the delivery marker moves',
@@ -424,7 +436,7 @@ export const logistics = [
     [0, 0.66, 0],
     'phone'
   ),
-  scene(
+  author('logistics', 'scene', 'lying')(
     'Load board',
     'the dispatch row is selected',
     [
@@ -434,19 +446,19 @@ export const logistics = [
     [0, 0, 1.48],
     'freight'
   ),
-  scene(
+  author('logistics', 'scene', 'lying')(
     'Dispatch agent',
     'a parcel travels to the hub',
     [
       ...roads,
-      ...pin(2.1, 1, 'body'),
+      ...pin(2.11, 1.02, 'body'),
       drum(0, 0.18, 0, 0.87, 0.26),
-      box(-2, 0.38, -1, 0.77, 0.79, 0.76, 'accent'),
+      box(-2.56, 0.18, -1.1, 0.77, 0.79, 0.76, 'accent'),
     ],
-    [2, 0.23, 1],
+    [2.56, 0.26, 1.1],
     'routing'
   ),
-  scene(
+  author('logistics', 'scene', 'lying')(
     'Compass',
     'the needle turns north',
     [
@@ -469,10 +481,15 @@ export const logistics = [
     turn('y', 65, 0, 0, 0),
     'navigation'
   ),
-  scene(
+  author('logistics', 'scene', 'lying')(
     'Radar',
     'the beam sweeps the dial',
-    [...compass, cut(0, 0.53, 0, [[0, 0], ...arc(0, 0, 1.78, 0, 52)], 0.07, 'accent', 'y')],
+    [{ ...drum(0, 0, 0, 2, 0.51), decals: { top: [
+      tickRing(2, 2, 1.86, 40, 5, 0.18),
+      ...[0.53, 1.09, 1.63].map(r => ({ t: 'circle' as const, cx: 2, cy: 2, r, stroke: 'soft' as const })),
+      line([[0.36, 2], [3.64, 2]], 0.8, 'soft'), line([[2, 0.36], [2, 3.64]], 0.8, 'soft'),
+      dot(1.2, 2.36, 0.09), dot(2.58, 0.97, 0.09), dot(2, 2, 0.14),
+    ] } }, cut(0, 0.53, 0, [[0, 0], ...arc(0, 0, 1.78, 0, 52)], 0.07, 'accent', 'y')],
     spin('y', 0, 0, 0),
     'tracking'
   ),
@@ -480,9 +497,16 @@ export const logistics = [
     'Gas station',
     'the nozzle lifts',
     [
-      ...charging,
+      panel(0, 0, 0, 2.18, 3.17, 1, [
+        rect(0.22, 0.25, 1.74, 0.89, 'ink'), ...textLines(0.44, 0.48, 1.2, [1, 0.7], 0.26, 0.1, 'face'),
+        ...grid(0.36, 1.42, 3, 1, 0.38, 0.24, 0.16), slots(0.43, 2.28, 4, 0.15, 1.32, 'h'),
+      ]),
+      arch(1.72, 1.27, 0, 0.69, 0.13, 0.19, 'ink', 180, 360),
+      moving(panel(2.35, 1.27, 0.095, 0.38, 0.87, 0.26, [rect(0.1, 0.24, 0.18, 0.39, 'ink')], 'accent')),
+      moving(link(2.35, 2.1, 0.095, 1.84, 2.42, 0.14, 'detail')),
       ...[-1.9, 1.9].map((x) => box(x, 0, -0.9, 0.24, 4, 0.25)),
       tray(0, 4, 0, 6.21, 4.14, [], 'accent', 0.39),
+      tray(0, 4.39, 0, 6.08, 4, [rect(0.25, 0.25, 5.58, 3.5, 'detail')]),
       ...[-1.9, 1.9].map((x) => drum(x, 0, 1, 0.11, 1.25)),
     ],
     [0, 0.61, 0],
@@ -494,8 +518,9 @@ export const logistics = [
     [
       box(0, 4, 0, 7, 0.12, 0.12, 'ink'),
       box(-2.85, 0, 0, 0.27, 4, 1.21),
-      box(-0.63, 2.28, 0, 0.16, 1.72, 0.2, 'accent'),
-      moving(panel(-0.63, 0.42, 0, 2.33, 1.86, 1.67, [rect(0.16, 0.18, 2, 0.86, 'ink')], 'accent')),
+      moving(box(-0.63, 2.28, 0, 0.16, 1.72, 0.2, 'accent')),
+      moving(panel(-0.63, 3.86, 0, 0.86, 0.32, 0.36, [dot(0.2, 0.16, 0.09), dot(0.66, 0.16, 0.09)])),
+      moving(panel(-0.63, 0.42, 0, 2.33, 1.86, 1.67, [...grid(0.16, 0.18, 3, 1, 0.61, 0.86, 0.09, { fill: 'ink' }), rect(0.16, 1.31, 2, 0.14)], 'accent')),
     ],
     [2.41, 0, 0],
     'gondola'
@@ -523,7 +548,10 @@ export const logistics = [
     'the lid opens',
     [
       tray(0, 0, 0, 3.54, 2.41, [], 'face', 0.54),
-      ...repeat(6, (i) => orb((i % 3) * 1.07 - 1.07, 1.1, i < 3 ? -0.55 : 0.55, 0.46)),
+      ...repeat(6, (i) => {
+        const x = (i % 3 - 1) * 1.07, z = i < 3 ? -0.55 : 0.55;
+        return [drum(x, 0.54, z, 0.42, 0.22, 'detail', 0.51), orb(x, 1.07, z, 0.46)];
+      }),
       panel(0, 0.54, -1.22, 3.54, 2.35, 0.18, [], 'accent'),
     ],
     turn('x', -43, 0, 0.54, -1.22),

@@ -147,7 +147,7 @@ const trainParts = () => {
                 ],
             },
         }),
-        box([0.9, 2.25, 4.4], [1.3, 0.1, 2.3], { id: 'loco-roof', role: 'detail', group: g, decals: { top: [slots(0.15, 0.4, 9, 0.12, 1.5, 'h')] } }),
+        box([0.9, 2.25, 4.4], [1.3, 0.1, 2.3], { id: 'loco-roof', role: 'detail', group: g, decals: { top: [slots(0.15, 0.43, 13, 0.12, 1.0, 'h')] } }),
         cyl([1.55, 2.35, 4.9], 0.1, 0.18, { id: 'horn', role: 'ink', n: 12, group: g }),
         // Passenger car.
         box([0.8, 0.75, 1.0], [1.5, 1.45, 3.1], {
@@ -189,7 +189,7 @@ export const stationPlatform = defineDrawing({
                     { t: 'rect', x: 0, y: 0, w: 0.35, h: PLAT_D, fill: 'detail', stroke: 'soft' },
                     slots(0.05, 0.1, 3, 0.12, PLAT_D - 0.2, 'v'),
                     slots(0.9, 0, 6, 1.0, PLAT_D, 'v'),
-                    slots(0.4, 0.5, 8, 1.0, PLAT_W - 0.8, 'h'),
+                    slots(0.4, 0.7, 7, 1.0, PLAT_W - 0.8, 'h'),
                 ],
                 right: [slots(0.3, 0.1, 16, 0.4, 0.4, 'v')],
             },

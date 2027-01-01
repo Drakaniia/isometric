@@ -9,7 +9,7 @@ type Action = Vec3 | Omit<Track, 'group'>;
 export const turn = (axis: Axis, deg: number, ...pivot: Vec3): Action => ({ r: { axis, deg, pivot } });
 export const spin = (axis: Axis, ...pivot: Vec3): Action => ({ r: { axis, deg: 360, pivot }, mode: 'loop' });
 
-export function author(category: CategoryId, kind: Drawing['kind'] = 'scene') {
+export function author(category: CategoryId, kind: Drawing['kind'] = 'scene', pose: Drawing['pose'] = 'standing') {
   return (
     name: string,
     label: string,
@@ -30,6 +30,7 @@ export function author(category: CategoryId, kind: Drawing['kind'] = 'scene') {
       name,
       category,
       kind,
+      pose,
       createdAt: '2026-12-22',
       tags: [category, ...keywords.split(' ').filter(Boolean)],
       description: `${name}. ${label[0].toUpperCase()}${label.slice(1)}.`,
@@ -50,7 +51,7 @@ export const block = (
   d: number,
   role: Role = 'body',
   r = 0
-) => cbox(x, y, z, [w, h, d], { role, r, seg: 4 });
+) => cbox(x, y, z, [w, h, d], { role, r, seg: r >= 0.3 ? 8 : 4 });
 export const panel = (
   x: number,
   y: number,
@@ -61,7 +62,7 @@ export const panel = (
   front: Decal[] = [],
   role: Role = 'body',
   r = 0.12
-) => cbox(x, y, z, [w, h, d], { role, r, axis: 'z', seg: 4, decals: { front } });
+) => cbox(x, y, z, [w, h, d], { role, r, axis: 'z', seg: r >= 0.3 ? 8 : 4, decals: { front } });
 export const tray = (
   x: number,
   y: number,
@@ -73,7 +74,7 @@ export const tray = (
   h = 0.18
 ) => cbox(x, y, z, [w, h, d], { role, r: 0.15, seg: 4, decals: { top } });
 export const drum = (x: number, y: number, z: number, r: number, h: number, role: Role = 'body', r2 = r) =>
-  cyl([x, y, z], r, h, { role, r2, n: 24 });
+  cyl([x, y, z], r, h, { role, r2, n: Math.max(r, r2) >= 0.7 ? 48 : 24 });
 export const disc = (
   x: number,
   y: number,
@@ -82,7 +83,7 @@ export const disc = (
   d: number,
   role: Role = 'body',
   front: Decal[] = []
-) => cyl([x, y, z], r, d, { axis: 'z', role, n: 28, decals: { front } });
+) => cyl([x, y, z], r, d, { axis: 'z', role, n: r >= 0.7 ? 48 : 28, decals: { front } });
 export const orb = (x: number, y: number, z: number, r: number, role: Role = 'body') =>
   ball([x, y, z], r, { role });
 export const cut = (
@@ -101,7 +102,7 @@ export const tilt = (p: Part, axis: Axis, deg: number, ...pivot: Vec3): Part => 
 export const moving = (p: Part): Part => ({ ...p, group: 'action' });
 export const repeat = (n: number, make: (i: number) => Part | Part[]) =>
   Array.from({ length: n }, (_, i) => make(i)).flat();
-export const arc = (x: number, y: number, r: number, start: number, end: number, n = 12): Point[] =>
+export const arc = (x: number, y: number, r: number, start: number, end: number, n = Math.max(8, Math.ceil(Math.abs(end - start) / 7.5))): Point[] =>
   Array.from({ length: n + 1 }, (_, i) => {
     const a = ((start + ((end - start) * i) / n) * Math.PI) / 180;
     return [x + r * Math.cos(a), y + r * Math.sin(a)];

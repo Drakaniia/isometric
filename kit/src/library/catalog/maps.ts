@@ -15,23 +15,30 @@ import {
   turn,
   link,
   rect,
+  dot,
+  grid,
+  tickRing,
   line,
 } from './parts.js';
 import type { Decal, Role } from './parts.js';
 
 import { pin } from './vehicles.js';
 const scene = author('maps');
+const flatMapScene = author('maps', 'scene', 'lying');
 export const tree = (x: number, z: number, y = 0.18) => [
   drum(x, y, z, 0.16, 1.34),
   orb(x, y + 1.85, z, 0.84),
   orb(x, y + 2.54, z, 0.57, 'accent'),
 ];
 const streets: Decal[] = [
-  rect(0.2, 0.2, 2.6, 1.3),
-  rect(3.17, 0.2, 1.62, 1.3),
-  rect(0.2, 1.93, 1.18, 2.85),
-  rect(1.78, 1.93, 3, 1.24),
-  rect(1.78, 3.59, 3, 1.19),
+  rect(0.2, 0.2, 2.31, 0.81, 'detail'),
+  rect(2.91, 0.2, 1.89, 0.81, 'detail'),
+  rect(0.2, 1.39, 2.31, 0.89),
+  rect(2.91, 1.39, 1.89, 0.89),
+  rect(0.2, 2.68, 0.3, 2.12),
+  rect(0.9, 2.68, 1.61, 2.12, 'detail'),
+  rect(2.91, 2.68, 1.89, 1.04),
+  rect(2.91, 4.1, 1.89, 0.7, 'detail'),
 ];
 const path = line(
   [
@@ -113,24 +120,33 @@ export const maps = [
       ...tree(-2, -1.43),
       ...tree(-1.73, 0.67),
       box(1.24, 0.95, -0.78, 2.36, 0.23, 1),
-      panel(1.24, 1.21, -1.18, 2.36, 0.84, 0.17),
+      panel(1.24, 1.18, -1.18, 2.36, 0.84, 0.17, [
+        line([[0.1, 0.42], [2.26, 0.42]], 0.8, 'soft'), dot(0.21, 0.21, 0.04), dot(2.15, 0.21, 0.04),
+      ]),
       ...[-0.86, 0.86].map((dx) => box(1.24 + dx, 0.18, -0.78, 0.18, 0.77, 0.83)),
     ],
     [0.25, 0.08, 0],
     'bench garden'
   ),
-  scene(
+  flatMapScene(
     'City map',
     'the location marker lifts',
     [
       tray(0, 0, 0, 5, 5, streets),
-      ...repeat(3, (i) => box(i * 1.5 - 1.51, 0.18, -1.68, 1.13, 0.52 + i * 0.36, 1.17)),
-      ...pin(0.65, 0.94).map(moving),
+      ...[-1.72, -0.63, 1.33].map((x, i) => ({
+        ...box(x, 0.18, -1.9, 0.95, 0.57 + i * 0.33, 0.77),
+        decals: {
+          front: grid(0.12, 0.14, 3, i + 1, 0.17, 0.19, 0.1),
+          right: grid(0.16, 0.14, 2, i + 1, 0.17, 0.19, 0.1),
+          top: [rect(0.12, 0.12, 0.71, 0.53, 'detail')],
+        },
+      })),
+      ...pin(0.73, 1.41).map(moving),
     ],
     [0, 0.66, 0],
     'buildings streets'
   ),
-  scene(
+  flatMapScene(
     'Map app',
     'the destination pin bobs',
     [
@@ -140,7 +156,17 @@ export const maps = [
         0,
         5.56,
         7.12,
-        [rect(0.19, 0.45, 5.18, 6.22, 'glass'), rect(2.23, 0.15, 1.1, 0.09, 'ink'), path],
+        [
+          rect(0.19, 0.45, 5.18, 6.22, 'face', 0.19), rect(2.23, 0.15, 1.1, 0.09, 'ink'),
+          rect(0.38, 0.65, 2.13, 0.34, 'detail'), rect(2.91, 0.65, 2.26, 0.34, 'detail'),
+          rect(0.38, 1.39, 2.13, 0.89), rect(2.91, 1.39, 2.26, 0.89, 'detail'),
+          rect(0.9, 2.68, 1.61, 1.26, 'detail'), rect(2.91, 2.68, 2.26, 1.26),
+          rect(0.4, 4.3, 2.11, 0.48), rect(2.91, 4.3, 2.26, 0.48, 'detail'),
+          path, dot(0.7, 3.64, 0.15, 'accent'),
+          rect(0.42, 5.06, 4.72, 1.31, 'body', 0.16), dot(1.03, 5.71, 0.29, 'accent'),
+          line([[1.65, 5.52], [4.36, 5.52]], 1.4), line([[1.65, 5.94], [3.26, 5.94]], 1, 'soft'),
+          rect(2.1, 6.85, 1.36, 0.07, 'ink'),
+        ],
         'detail',
         0.18
       ),
@@ -149,7 +175,7 @@ export const maps = [
     [0, 0.49, 0],
     'phone navigation'
   ),
-  scene(
+  flatMapScene(
     'Geofence',
     'the marker bobs above the boundary',
     [
@@ -162,7 +188,7 @@ export const maps = [
     [0, 0.55, 0],
     'zone boundary'
   ),
-  scene(
+  flatMapScene(
     'Delivery route',
     'the parcel travels towards the pin',
     [
@@ -190,19 +216,19 @@ export const maps = [
     [2.74, 0, 0],
     'shipping'
   ),
-  scene(
+  flatMapScene(
     'My location',
     'the compass needle finds north',
     [
-      drum(0, 0, 0, 1.92, 0.43),
+      { ...drum(0, 0, 0, 1.92, 0.43), decals: { top: [tickRing(1.92, 1.92, 1.82, 32, 4, 0.19)] } },
       cut(
         0,
         0.44,
         0,
         [
-          [-1.23, 1.13],
-          [-0.41, -1.55],
-          [1.17, 1.29],
+          [-1.05, 1.08],
+          [0, -1.49],
+          [1.05, 1.08],
           [0, 0.63],
         ],
         0.24,
@@ -220,13 +246,13 @@ export const maps = [
     turn('y', -72, 0, 4, 0),
     'directions'
   ),
-  scene(
+  flatMapScene(
     'Map layers',
     'the route layer separates',
     [
       tray(0, 0, 0, 5, 5),
       tray(0, 0.97, 0, 5, 5, streets),
-      moving(tray(0, 1.97, 0, 5, 5, [path], 'glass')),
+      moving(tray(0, 1.97, 0, 5, 5, [path, dot(0.7, 3.64, 0.13, 'accent')], 'glass')),
       ...pin(1.01, -1.31, 'accent', 2.15).map(moving),
     ],
     [0, 0.73, 0],

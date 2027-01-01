@@ -11,8 +11,6 @@ import {
   moving,
   repeat,
   turn,
-  spin,
-  link,
   dot,
   rect,
   line,
@@ -56,7 +54,7 @@ export const timeDrawings = [
         )
       ),
       ...[-1.57, -0.52, 0.52, 1.57].map(binder),
-    ],
+    ].map((p, i) => i === 2 ? moving(p) : p),
     turn('x', -26, 0, 3.53, 0),
     'date schedule'
   ),
@@ -141,7 +139,7 @@ export const timeDrawings = [
       drum(-1.97, 0.18, 0, 0.09, 3.94),
       drum(-1.97, 3.66, 0, 1.91, 0.94, 'accent', 0.06),
       tray(1.91, 0.73, 0, 3.21, 1.57),
-      link(0.38, 0.8, 0, -0.38, 1.9, 0.23),
+      tilt(tray(-0.02, 0.73, 0, 1.42, 1.57, [slots(0.16, 0.13, 5, 0.27, 1.31)]), 'z', -54, 0.69, 0.73, 0),
       ...[-1, 1].map((k) => box(1.91 + k, 0.18, 0, 0.18, 0.55, 1.46)),
     ],
     [0, 0.38, 0],
@@ -153,10 +151,13 @@ export const timeDrawings = [
     [
       panel(0, 0.37, 0, 2.87, 3.67, 1.56, [slots(0.48, 0.39, 4, 0.63, 2.89, 'v', true)], 'body', 0.32),
       ...[-0.84, 0.84].map((x) => disc(x, 0.28, 0.27, 0.28, 0.29, 'ink')),
-      ...[-0.69, 0.69].map((x) => box(x, 4.04, 0, 0.14, 0.88, 0.16, 'accent')),
-      box(0, 4.92, 0, 1.68, 0.21, 0.34, 'accent'),
+      ...[-0.69, 0.69].map((x) => moving(box(x, 4.04, 0, 0.14, 0.88, 0.16, 'accent'))),
+      { ...box(0, 4.92, 0, 1.68, 0.21, 0.34, 'accent'), group: 'grip' },
     ],
-    [0, 0.57, 0],
+    [
+      { group: 'action', s: { k: [1, 1.65, 1], pivot: [0, 4.04, 0] } },
+      { group: 'grip', t: [0, 0.572, 0] },
+    ],
     'travel luggage'
   ),
   icon(
@@ -197,7 +198,7 @@ export const timeDrawings = [
       box(0, 1.93, 0.53, 0.16, 1.34, 0.19, 'accent'),
       disc(0, 1.93, 0.64, 0.19, 0.13, 'ink'),
     ],
-    spin('z', 0, 1.93, 0.53),
+    { r: { axis: 'z', deg: -360, pivot: [0, 1.93, 0.53] }, mode: 'loop' },
     'time'
   ),
 ];

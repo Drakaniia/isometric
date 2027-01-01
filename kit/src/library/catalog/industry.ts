@@ -118,7 +118,13 @@ export const industry = [
     'Factory',
     'the chimney releases a puff',
     [
-      panel(0, 0, 0, 4.68, 1.87, 3.2, grid(0.31, 0.38, 5, 1, 0.68, 0.66, 0.16)),
+      {
+          ...box(0, 0, 0, 4.68, 1.87, 3.2),
+          decals: {
+            front: [...grid(0.32, 0.38, 5, 1, 0.68, 0.66, 0.16, { stroke: true }), slots(0.31, 1.34, 2, 0.17, 4.06, 'h')],
+            right: [rect(0.48, 0.4, 2.24, 1.47, 'detail'), slots(0.63, 0.61, 5, 0.23, 1.94, 'h')],
+          },
+        },
       ...roof,
       drum(1.87, 2.5, -1, 0.28, 1.7, 'detail'),
       moving(orb(1.87, 4.66, -1, 0.31, 'accent')),

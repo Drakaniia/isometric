@@ -1,3 +1,4 @@
+import { additions } from './catalog/additions.js';
 import { shapes } from './shapes.js';
 import { infrastructure, web } from './catalog/network.js';
 import { intelligence } from './catalog/intelligence.js';
@@ -90,6 +91,7 @@ export const library = [
     ...commerce,
     ...ui, ...charts,
     ...files,
+    ...additions,
     ...originals.map(d => {
         const match = matches[d.id];
         if (!match)

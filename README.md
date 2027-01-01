@@ -6,7 +6,7 @@ A portable `/isometric` Agent Skill and a real Next.js showcase. Ask for an isom
 
 Stroke, Two-tone, Duotone, Fill, Anatomy and Yours. Every model can face left/right, stand/lie down, and use 0.5/1/1.5 px rounded ink lines. Two-tone is the default; the project's brand colour becomes the accent. Anatomy adds a sage plinth, ruler ticks and a label plate. Yours exposes Ink, Faces, Plinth and Accent.
 
-The renderer draws flat line art from editable models. The library contains 488 drawings in 22 categories, from Shapes through Health. The 435-entry collection includes 169 icons and 266 scenes, alongside 53 more drawings from the original library. Anatomy variants have separate searchable tiles and links. Named arrows keep their direction when facing or pose changes.
+The renderer draws flat line art from editable models. The library contains 500 drawings in 22 categories, with 178 icons and 322 scenes. Anatomy variants have separate searchable tiles and links. Named arrows keep their direction when facing or pose changes.
 
 ## Install the skill
 

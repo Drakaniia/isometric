@@ -3,6 +3,7 @@
  * and the tests all read this list.
  */
 import type { Drawing } from '../model.js';
+import { additions } from './catalog/additions.js';
 import { shapes } from './shapes.js';
 import { infrastructure, web } from './catalog/network.js';
 import { intelligence } from './catalog/intelligence.js';
@@ -98,6 +99,7 @@ export const library: Drawing[] = [
   ...commerce,
   ...ui, ...charts,
   ...files,
+  ...additions,
   ...originals.map(d => {
     const match = matches[d.id];
     if (!match) return d;

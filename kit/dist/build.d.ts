@@ -41,7 +41,7 @@ export declare function grid(x: number, y: number, cols: number, rows: number, c
     skip?: (c: number, r: number) => boolean;
 }): Decal[];
 /** Evenly spaced parallel slots (vents, grilles). */
-export declare function slots(x: number, y: number, n: number, step: number, len: number, dir?: 'h' | 'v', stroke?: true | 'soft'): Decal;
+export declare function slots(x: number, y: number, n: number, step: number, len: number, dir?: 'h' | 'v', stroke?: true | Paint): Decal;
 /** Tick ring for dials, in a face frame. */
 export declare function tickRing(cx: number, cy: number, r: number, count: number, long?: number, len?: number): Decal;
 /** A gear outline in 2D: `teeth` teeth between radius `ri` (root) and `ro` (tip), centred on (cu, cv). */

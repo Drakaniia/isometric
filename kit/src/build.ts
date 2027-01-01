@@ -78,7 +78,7 @@ export function grid(x: number, y: number, cols: number, rows: number, cw: numbe
 }
 
 /** Evenly spaced parallel slots (vents, grilles). */
-export function slots(x: number, y: number, n: number, step: number, len: number, dir: 'h' | 'v' = 'v', stroke: true | 'soft' = 'soft'): Decal {
+export function slots(x: number, y: number, n: number, step: number, len: number, dir: 'h' | 'v' = 'v', stroke: true | Paint = 'soft'): Decal {
   const segs: [number, number, number, number][] = [];
   for (let i = 0; i < n; i++) {
     if (dir === 'v') segs.push([x + i * step, y, x + i * step, y + len]);

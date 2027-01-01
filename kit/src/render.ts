@@ -12,7 +12,7 @@ import {
 } from './math.js';
 import type { Drawing, Decal, FaceName, Paint, Role, Track, Ease } from './model.js';
 import type { Solid, Poly, Frame } from './geometry.js';
-import { buildSolid, transformSolid, solidBox, faceCentroid, angleBetween, roundRect, circle2 } from './geometry.js';
+import { buildSolid, transformSolid, solidBox, faceCentroid, angleBetween, roundRect } from './geometry.js';
 import type { StyleId, Theme, BaseTokens, Orient, Slot, StyleDef } from './styles.js';
 import { STYLES, baseTokens, solidSlot, decalSlot, lineSlot, softSlot, decalLineSlot } from './styles.js';
 import { evalSlot } from './color.js';
@@ -314,10 +314,16 @@ function isConvex(g: Poly): boolean {
 const convexCache = new WeakMap<number[][], boolean>();
 
 function decalMarkup(P: Painter, fr: Frame, list: Decal[], o: Orient, wLine: number): string {
-  const lift = vscale(fr.n, 0.002);
   const map = (x: number, y: number): [number, number] =>
-    project(add(add(add(fr.o, vscale(fr.u, x)), vscale(fr.v, y)), lift), UNIT);
+    project(add(add(fr.o, vscale(fr.u, x)), vscale(fr.v, y)), UNIT);
   const poly = (pts: [number, number][]) => pts.map(([x, y]) => map(x, y));
+  // Project the control points with the host face so round marks stay smooth at any scale.
+  const circle = (x: number, y: number, r: number) => {
+    const k = r * 4 * (Math.SQRT2 - 1) / 3;
+    const p = (u: number, v: number) => map(x + u, y + v).map(f2).join(' ');
+    return `M${p(r, 0)}C${p(r, k)} ${p(k, r)} ${p(0, r)}C${p(-k, r)} ${p(-r, k)} ${p(-r, 0)}` +
+      `C${p(-r, -k)} ${p(-k, -r)} ${p(0, -r)}C${p(k, -r)} ${p(r, -k)} ${p(r, 0)}Z`;
+  };
   const strokeOf = (s: true | 'soft' | Paint | undefined | boolean): string | null => {
     if (!s) return null;
     if (s === true) return P.dline(false);
@@ -327,10 +333,10 @@ function decalMarkup(P: Painter, fr: Frame, list: Decal[], o: Orient, wLine: num
   let out = '';
   for (const d of list) {
     if (d.t === 'rect' || d.t === 'circle') {
-      const pts = d.t === 'rect' ? roundRect(d.x, d.y, d.x + d.w, d.y + d.h, d.r || 0, 4) : circle2(d.cx, d.cy, d.r, 36);
+      const path = d.t === 'rect' ? ptsPath(poly(roundRect(d.x, d.y, d.x + d.w, d.y + d.h, d.r || 0, 4))) : circle(d.cx, d.cy, d.r);
       const fill = d.fill ? P.decal(d.fill, o) : 'none';
       const st = strokeOf(d.stroke);
-      out += `<path d="${ptsPath(poly(pts))}" fill="${fill}"${d.opacity !== undefined ? ` fill-opacity="${d.opacity}"` : ''}${st ? ` stroke="${st}" class="d"` : ''}/>`;
+      out += `<path d="${path}" fill="${fill}"${d.opacity !== undefined ? ` fill-opacity="${d.opacity}"` : ''}${st ? ` stroke="${st}" class="d"` : ''}/>`;
     } else if (d.t === 'bar') {
       const h = d.h ?? 0.1;
       const pts = roundRect(d.x, d.y, d.x + d.w, d.y + h, h / 2, 3);
@@ -390,7 +396,9 @@ function solidMarkup(P: Painter, s: Solid, wLine: number): string {
   if (convex === undefined) { convex = isConvex(g); convexCache.set(g.adj, convex); }
   const vis = g.faces.map((f) => dot(f.n, VIEW) > EPS);
   const order = g.faces
-    .map((f, i) => ({ i, d: dot(faceCentroid(g, f), VIEW) }))
+    // A visible extrusion cap is in front of every overlapping side, even
+    // when a long or concave profile puts its centroid behind a short wall.
+    .map((f, i) => ({ i, d: !convex && i < 2 ? Infinity : dot(faceCentroid(g, f), VIEW) }))
     .filter((x) => vis[x.i])
     .sort((a, b) => a.d - b.d)
     .map((x) => x.i);
@@ -490,11 +498,21 @@ export function stableBounds(d: Drawing, opts: RenderOptions): [number, number, 
   if (!m) { m = new Map(); boundsCache.set(d, m); }
   const hit = m.get(key);
   if (hit) return hit;
-  const phases = d.motion ? [undefined, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875] : [undefined];
-  let b: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+  const phases = d.motion ? [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875] : [];
+  const rest = boundsOf(placeSolids(d, { ...opts, phase: undefined }).solids);
+  const b: [number, number, number, number] = [...rest];
   for (const ph of phases) {
     const q = boundsOf(placeSolids(d, { ...opts, phase: ph }).solids);
-    b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])];
+    for (const axis of [0, 1]) {
+      b[axis] = Math.min(b[axis], q[axis]);
+      b[axis + 2] = Math.max(b[axis + 2], q[axis + 2]);
+    }
+  }
+  // Keep the still centred while reserving room for movement in either direction.
+  for (const axis of [0, 1]) {
+    const extra = Math.max(rest[axis] - b[axis], b[axis + 2] - rest[axis + 2]);
+    b[axis] = rest[axis] - extra;
+    b[axis + 2] = rest[axis + 2] + extra;
   }
   m.set(key, b);
   return b;
